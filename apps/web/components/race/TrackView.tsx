@@ -73,7 +73,7 @@ export function TrackView({
         ) : query.isPending ? (
           <Skeleton className="aspect-[4/3] w-full" label="Loading track map" />
         ) : query.isError ? (
-          <ErrorState onRetry={() => query.refetch()} />
+          <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : !trace ? (
           <EmptyState title="No lap for this driver">This driver has no clean fastest lap in this session.</EmptyState>
         ) : (

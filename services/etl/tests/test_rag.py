@@ -1,6 +1,7 @@
 """Knowledge base: parsing, chunking, summaries, embedding and idempotent storage."""
 
 import json
+from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -8,8 +9,9 @@ import pytest
 from sqlalchemy import text
 from tracksync_etl.load.db import make_engine
 from tracksync_etl.rag import summaries
+from tracksync_etl.rag.build import check_embedding_outcome
 from tracksync_etl.rag.chunk import MAX_CHARS, OVERLAP, chunk_sections
-from tracksync_etl.rag.embed import DIM, Embedder
+from tracksync_etl.rag.embed import DIM, Embedder, EmbeddingConfigError
 from tracksync_etl.rag.load import store_documents
 from tracksync_etl.rag.sources import (
     Document,
@@ -213,6 +215,55 @@ def test_embedder_stops_for_the_day_on_daily_quota(monkeypatch):
     assert emb.embed(["t"], ["x"]) is None and emb.exhausted
     assert emb.embed(["t"], ["x"]) is None
     assert len(session.bodies) == 1
+
+
+GEMINI_BAD_KEY = {
+    "error": {
+        "code": 400,
+        "message": "API key not valid. Please pass a valid API key.",
+        "status": "INVALID_ARGUMENT",
+        "details": [{"reason": "API_KEY_INVALID"}],
+    }
+}
+
+
+def test_embedder_raises_on_an_invalid_key():
+    """Gemini's 400 "API key not valid" (and 401/403) raises instead of being skipped.
+
+    Why: from 2026-11-16 to 2026-12-17 production's key was invalid; each failure was a
+    warning, every daily run stayed green and nothing was embedded for a month.
+    """
+    for status, payload in ((400, GEMINI_BAD_KEY), (403, {"error": {"code": 403}})):
+        emb = Embedder("bad", session=FakeSession((status, payload)))
+        with pytest.raises(EmbeddingConfigError, match=str(status)):
+            emb.embed(["t"], ["x"])
+
+
+def test_embedder_skips_other_bad_requests():
+    """A 400 that is not about the key (one odd document) is still skipped, not fatal.
+
+    Why: one malformed text must not stop the knowledge base from building.
+    """
+    other = {"error": {"code": 400, "message": "Request payload size exceeds the limit"}}
+    assert Embedder("key", session=FakeSession((400, other))).embed(["t"], ["x"]) is None
+
+
+def test_run_fails_when_embedding_was_tried_and_nothing_stored():
+    """Requests made + 0 embedded fails the run, unless the daily quota explains it.
+
+    Why: a second net under the invalid-key check, for any failure that only logs a warning;
+    a quota-limited day (decision 0034) is normal and must stay green.
+    """
+    emb = CountingEmbedder()
+    emb.requests_made = 3
+    with pytest.raises(RuntimeError, match="stored nothing"):
+        check_embedding_outcome(Counter(rag_embedded=0), emb)
+    emb.exhausted = True
+    check_embedding_outcome(Counter(rag_embedded=0), emb)  # quota day: fine
+    emb.exhausted = False
+    check_embedding_outcome(Counter(rag_embedded=40), emb)  # something stored: fine
+    emb.requests_made = 0
+    check_embedding_outcome(Counter(rag_embedded=0), emb)  # nothing to embed: fine
 
 
 @pytest.mark.db

@@ -46,10 +46,10 @@ export function MeView({ drivers }: { drivers: DriverRef[] }) {
 }
 
 function PreferencesForm({ drivers }: { drivers: DriverRef[] }) {
-  const { prefs, isPending, isError, refetch } = usePreferences();
+  const { prefs, isPending, isError, error, refetch } = usePreferences();
   const save = useSavePreferences();
   if (isPending) return <Skeleton className="h-48" label="Loading preferences" />;
-  if (isError) return <ErrorState onRetry={() => refetch()} />;
+  if (isError) return <ErrorState error={error} onRetry={() => refetch()} />;
   const update = (patch: Partial<Preferences>) => save.mutate({ ...prefs, ...patch });
   return (
     <section aria-labelledby="prefs" className="flex flex-col gap-5">
@@ -141,7 +141,7 @@ function SavedList() {
       {saved.isPending ? (
         <Skeleton className="h-32" label="Loading saved items" />
       ) : saved.isError ? (
-        <ErrorState onRetry={() => saved.refetch()} />
+        <ErrorState error={saved.error} onRetry={() => saved.refetch()} />
       ) : saved.data.length === 0 ? (
         <EmptyState title="Nothing saved yet">
           Use the Save button on telemetry, strategy, forecast and track views to keep them here.

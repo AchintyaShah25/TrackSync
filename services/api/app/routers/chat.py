@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -9,6 +10,7 @@ from ..llm import AllProvidersDown, embed_query
 from ..schemas.chat import ChatRequest, ChatResponse
 from ..services.chat import agent
 
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["chat"])
 Conn = Annotated[AsyncConnection, Depends(get_conn)]
 
@@ -35,9 +37,20 @@ async def chat(
         return await embed_query(q, key, transport)
 
     try:
-        return await agent.answer(conn, chain, embed, body)
+        reply = await agent.answer(conn, chain, embed, body)
     except AllProvidersDown as err:
         secs = str(max(1, int(err.retry_after)))
         raise HTTPException(
             503, "the assistant is busy right now; try again shortly", headers={"Retry-After": secs}
         ) from err
+    # Which model answered and which tools ran; never the question (decision 0032).
+    log.info(
+        "chat answered",
+        extra={
+            "provider": reply.provider,
+            "model": reply.model,
+            "tools": reply.tools_used,
+            "signed_in": user is not None,
+        },
+    )
+    return reply

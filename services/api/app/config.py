@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
     web_origin: str = "http://localhost:3000"
     log_level: str = "info"
+    # Requests slower than this are logged at WARNING with "slow": true (decision 0041).
+    slow_request_ms: int = 1000
     # Small pool: Render free has little RAM and Supabase free caps connections.
     db_pool_size: int = 5
     # POST /strategy/simulate limits (decision 0023): per client and across all clients.

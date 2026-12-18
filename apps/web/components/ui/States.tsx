@@ -1,5 +1,7 @@
 "use client";
 
+import { errorReference } from "@/lib/api/client";
+
 import { Button } from "./Button";
 
 export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
@@ -14,10 +16,14 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 export function ErrorState({
   message = "Something went wrong loading this data.",
   onRetry,
+  error,
 }: {
   message?: string;
   onRetry?: () => void;
+  /** The thrown error; its request id or digest is shown so it can be found in the logs. */
+  error?: unknown;
 }) {
+  const reference = errorReference(error);
   return (
     <div
       role="alert"
@@ -27,6 +33,11 @@ export function ErrorState({
       <p className="text-xs text-subtle">
         The free API sleeps when idle and can take up to a minute to wake up.
       </p>
+      {reference && (
+        <p className="text-xs text-subtle">
+          Reference: <code className="font-mono">{reference}</code>
+        </p>
+      )}
       {onRetry && (
         <Button size="sm" onClick={onRetry}>
           Retry

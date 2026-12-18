@@ -19,10 +19,21 @@ export class ApiError extends Error {
     message: string,
     /** Seconds from a 429's Retry-After header. */
     public retryAfter?: number,
+    /** The API's X-Request-ID: matches the log line on Render (decision 0041). */
+    public requestId?: string,
   ) {
     super(message);
     this.name = "ApiError";
   }
+}
+
+/** A short id to show with an error: the API request id, or Next's server error digest. */
+export function errorReference(error: unknown): string | undefined {
+  if (error instanceof ApiError && error.requestId) return error.requestId;
+  if (error && typeof error === "object" && "digest" in error && typeof error.digest === "string") {
+    return error.digest;
+  }
+  return undefined;
 }
 
 function retryAfter(res: Response): number | undefined {
@@ -93,13 +104,13 @@ async function apiRequest<T>(
       } catch {
         /* non-JSON error body */
       }
-      // 4xx are final; 5xx (or a cold-starting proxy) are worth retrying.
       // 4xx are final; FastAPI validation errors arrive as a list of messages.
       const message = Array.isArray(detail)
         ? detail.map((d) => (typeof d === "string" ? d : (d?.msg ?? JSON.stringify(d)))).join("; ")
         : String(detail);
-      if (res.status < 500) throw new ApiError(res.status, message, retryAfter(res));
-      lastError = new ApiError(res.status, String(detail));
+      const requestId = res.headers.get("x-request-id") ?? undefined;
+      if (res.status < 500) throw new ApiError(res.status, message, retryAfter(res), requestId);
+      lastError = new ApiError(res.status, String(detail), undefined, requestId);
     } catch (err) {
       if (err instanceof ApiError && err.status < 500) throw err;
       if (opts.signal?.aborted) throw err;

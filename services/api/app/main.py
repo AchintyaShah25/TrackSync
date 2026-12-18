@@ -1,6 +1,5 @@
 """TrackSync API: serves precomputed F1 data from Postgres. No FastF1 here (rule 1)."""
 
-import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -12,6 +11,7 @@ from .config import Settings, get_settings
 from .db import make_engine
 from .llm import build_chain
 from .llm.client import urllib_transport
+from .logging_setup import configure_logging, install_request_logging
 from .ratelimit import SimulateLimiter
 from .routers import chat, circuits, events, health, me, seasons, standings, strategy
 from .services.chat.limits import ChatLimiter
@@ -19,7 +19,7 @@ from .services.chat.limits import ChatLimiter
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
-    logging.basicConfig(level=settings.log_level.upper())
+    configure_logging(settings.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -42,12 +42,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.embed_transport = urllib_transport
     app.state.auth = AuthVerifier(settings.supabase_url, settings.supabase_anon_key)
     app.state.chat_limiter = ChatLimiter.from_settings(settings)
+    # Order matters: request logging innermost (its 500s still get CORS headers), CORS outermost.
+    install_request_logging(app, settings.slow_request_ms)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
     )
     for module in (health, seasons, events, standings, circuits, strategy, chat, me):
         app.include_router(module.router)

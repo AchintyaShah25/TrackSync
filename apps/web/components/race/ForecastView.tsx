@@ -246,7 +246,7 @@ function ForecastError({ error, onRetry }: { error: Error; onRetry: () => void }
   if (error instanceof ApiError && error.status === 422) {
     return <EmptyState title="Can't simulate this">{error.message}</EmptyState>;
   }
-  return <ErrorState message="The simulation didn't finish." onRetry={onRetry} />;
+  return <ErrorState message="The simulation didn't finish." error={error} onRetry={onRetry} />;
 }
 
 function ForecastSkeleton() {

@@ -36,7 +36,7 @@ export function StrategyView({ event, initial }: { event: EventDetail; initial: 
         {query.isPending ? (
           <Skeleton className="h-[560px]" label="Loading tire strategy" />
         ) : query.isError ? (
-          <ErrorState onRetry={() => query.refetch()} />
+          <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : query.data.stints.length === 0 ? (
           <EmptyState title="No stint data">
             Tire data for this session isn&apos;t available yet. It arrives with the weekly update after

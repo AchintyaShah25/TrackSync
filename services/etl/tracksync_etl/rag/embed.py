@@ -23,6 +23,21 @@ def _normalize(v: list[float]) -> list[float]:
     return [x / n for x in v]
 
 
+class EmbeddingConfigError(RuntimeError):
+    """Gemini rejected the key itself (invalid, revoked, API disabled). Retrying cannot
+    help, so the run fails and GitHub reports it (decision 0041)."""
+
+
+def _bad_key(resp) -> bool:
+    """True for 401/403, or a 400 whose reason is the API key (Gemini's invalid-key reply)."""
+    if resp.status_code in (401, 403):
+        return True
+    if resp.status_code != 400:
+        return False
+    body = resp.text or ""
+    return "API_KEY_INVALID" in body or "API key not valid" in body or "API key expired" in body
+
+
 def _daily_quota(resp) -> bool:
     """True when a 429 is the per-day quota (no point retrying today), not per-minute."""
     try:
@@ -90,6 +105,11 @@ class Embedder:
                 log.info("embedding rate limited; waiting %.0fs", wait)
                 time.sleep(min(wait, 90))
                 continue
+            if _bad_key(resp):
+                # The reply names the problem, never the key.
+                raise EmbeddingConfigError(
+                    f"Gemini rejected GEMINI_API_KEY ({resp.status_code}): {resp.text[:200]}"
+                )
             if resp.status_code != 200:
                 log.warning("embedding failed: %s %s", resp.status_code, resp.text[:200])
                 return None

@@ -62,7 +62,24 @@ def refresh_knowledge(
     counts = store_documents(engine, docs, embedder)
     counts["rag_embed_requests"] = embedder.requests_made
     log.info("knowledge base: %s", dict(counts))
+    check_embedding_outcome(counts, embedder)
     return counts
+
+
+def check_embedding_outcome(counts: Counter, embedder: Embedder) -> None:
+    """Fail the run when embedding was attempted and nothing at all was stored, unless the
+    daily quota explains it (decision 0034, a normal day). From 2026-11-16 to 2026-12-17
+    every daily run embedded 0 chunks behind a green tick (decision 0041)."""
+    if (
+        embedder.enabled
+        and embedder.requests_made > 0
+        and counts["rag_embedded"] == 0
+        and not embedder.exhausted
+    ):
+        raise RuntimeError(
+            f"{embedder.requests_made} embedding request(s) stored nothing; "
+            "see the 'embedding failed' warnings above"
+        )
 
 
 def _safe(fn):

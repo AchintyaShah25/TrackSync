@@ -89,7 +89,7 @@ export function TelemetryView({
         ) : query.isPending ? (
           <TelemetrySkeleton />
         ) : query.isError ? (
-          <ErrorState onRetry={() => query.refetch()} />
+          <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : traces.length === 0 ? (
           <EmptyState title="No telemetry for this selection">
             We store fastest-lap telemetry for qualifying and the race. Some drivers have no clean lap
