@@ -42,3 +42,10 @@ Option 3:
 - The first visit to an older season page waits for the API (and may hit a cold start).
   Later visits within a day are instant.
 - The build's API calls no longer grow with the number of stored seasons.
+
+## Follow-up (same day)
+After the first deploy with this change, `/seasons/2008` returned a cached 404. Rendered
+on demand, the page had checked the year against `loadSeasons()`, which falls back to
+2023-2026 when `/seasons` can't be read. The page now asks the API for the season's events
+and treats only the API's 404 as "not found". A refused request throws, which shows the
+(uncached) error page. The season picker adds the current year if the list was a fallback.

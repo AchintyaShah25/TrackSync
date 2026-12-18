@@ -8,7 +8,7 @@ import { cn } from "@/components/ui/cn";
 import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
 import type { EventSummary, StandingsResponse } from "@/lib/api/types";
-import { loadSeasons } from "@/lib/seasons";
+import { FIRST_SEASON, loadSeasons } from "@/lib/seasons";
 import { DETAILED_FIRST_SEASON, PITS_FIRST_SEASON } from "@/lib/raceViews";
 
 export const revalidate = 86400;
@@ -27,13 +27,18 @@ export async function generateMetadata({ params }: PageProps<"/seasons/[year]">)
 
 export default async function SeasonPage({ params }: PageProps<"/seasons/[year]">) {
   const year = Number((await params).year);
-  const SEASONS = await loadSeasons();
-  if (!SEASONS.includes(year)) notFound();
-  const [events, standings] = await Promise.all([
+  if (!Number.isInteger(year) || year < FIRST_SEASON || year > new Date().getUTCFullYear() + 1) notFound();
+  // The API decides whether the season exists (404 → not found). Don't judge by the season
+  // list: when /seasons can't be read it falls back to 2023-2026, and a brief refusal then
+  // became a 404 for 2008 that Vercel cached for a day (decision 0047). A failed request
+  // throws instead, which shows the error page and is not cached.
+  const [events, standings, listed] = await Promise.all([
     serverGetOrNull<EventSummary[]>(paths.events(year)),
     serverGetOrNull<StandingsResponse>(paths.standings(year)),
+    loadSeasons(),
   ]);
   if (!events) notFound();
+  const SEASONS = listed.includes(year) ? listed : [...listed, year].sort((a, b) => b - a);
   const fmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
   return (
