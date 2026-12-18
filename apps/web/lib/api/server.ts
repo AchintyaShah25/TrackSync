@@ -8,6 +8,14 @@ import { apiGet, apiPost, ApiError } from "./client";
 
 export const REVALIDATE_SECONDS = 86400;
 
+/**
+ * Waits before retrying a 429. Render's Cloudflare edge rate-limited Vercel's build on
+ * 2026-12-18 (two failed deploys, no request id: the API never saw them). Short waits keep
+ * a page inside Next's 60 s static-generation limit.
+ */
+export const RATE_LIMIT_WAITS_MS = [5_000, 10_000, 20_000];
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 const FIXTURE_DIR = path.join(process.cwd(), "fixtures", "api");
 
 /** Stable file name for an API path: "/events/202416/traces?session=Q&drivers=VER,NOR" */
@@ -27,11 +35,22 @@ export async function serverGet<T>(apiPath: string): Promise<T> {
       throw new ApiError(404, `no fixture for ${apiPath}`);
     }
   }
-  const data = await apiGet<T>(apiPath, {
-    retries: 4, // ~1 min of retries lets a sleeping Render instance wake during builds
-    timeoutMs: 30_000,
-    init: { next: { revalidate: REVALIDATE_SECONDS } },
-  });
+  let data: T;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      data = await apiGet<T>(apiPath, {
+        retries: 4, // ~1 min of retries lets a sleeping Render instance wake during builds
+        timeoutMs: 30_000,
+        init: { next: { revalidate: REVALIDATE_SECONDS } },
+      });
+      break;
+    } catch (err) {
+      const limited = err instanceof ApiError && err.status === 429;
+      if (!limited || attempt >= RATE_LIMIT_WAITS_MS.length) throw err;
+      const wait = err.retryAfter ? Math.min(err.retryAfter * 1000, 20_000) : RATE_LIMIT_WAITS_MS[attempt];
+      await sleep(wait);
+    }
+  }
   if (process.env.SHOWCASE_RECORD === "1") await record(apiPath, data);
   return data;
 }

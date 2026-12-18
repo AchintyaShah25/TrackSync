@@ -13,10 +13,11 @@ import { DETAILED_FIRST_SEASON, PITS_FIRST_SEASON } from "@/lib/raceViews";
 
 export const revalidate = 86400;
 
-// Seasons come from the API (lib/seasons.ts); a season added after the deploy is built on
-// its first visit.
+// Seasons come from the API (lib/seasons.ts). Only the detailed seasons (2023+) are
+// pre-built; 2008-2022 and any season added after the deploy are built on their first
+// visit and cached for a day. That keeps the build's API calls flat as old seasons load.
 export async function generateStaticParams() {
-  return (await loadSeasons()).map((y) => ({ year: String(y) }));
+  return (await loadSeasons()).filter((y) => y >= DETAILED_FIRST_SEASON).map((y) => ({ year: String(y) }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/seasons/[year]">): Promise<Metadata> {
