@@ -6,13 +6,16 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
 import type { StrategyResponse } from "@/lib/api/types";
-import { loadEvent } from "@/lib/race";
+import { loadEvent, loadLatestShowcase } from "@/lib/race";
 import { SHOWCASE } from "@/lib/showcase";
 
 export const revalidate = 86400;
 
-export function generateStaticParams() {
-  return SHOWCASE.filter((e) => e.view === "strategy").map((e) => ({
+// Showcase strategy pages plus the latest race are pre-built; a race added after the
+// deploy is built on its first visit and cached for a day.
+export async function generateStaticParams() {
+  const latest = await loadLatestShowcase();
+  return [...SHOWCASE.filter((e) => e.view === "strategy"), ...(latest ? [latest] : [])].map((e) => ({
     year: String(e.season),
     round: String(e.round),
   }));

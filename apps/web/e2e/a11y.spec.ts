@@ -13,6 +13,7 @@ const PAGES: [string, string][] = [
   ["season", "/seasons/2025"],
   ["race", "/races/2024/16"],
   ...SHOWCASE.map((e): [string, string] => [`showcase ${e.view} ${e.season}/${e.round}`, showcaseHref(e)]),
+  ["latest race strategy", "/races/2026/20/strategy?session=R"], // derived card; fixture data
   ["chat", "/chat"],
   ["login", "/login"],
 ];

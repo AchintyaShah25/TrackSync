@@ -7,6 +7,7 @@ import { compoundColor, strategyRows, typicalStops } from "@/lib/charts/strategy
 import { mergeTraces, summarizeTrace } from "@/lib/charts/telemetry";
 import { formatGap, formatLapTime, formatRaceTime, raceTimeCell } from "@/lib/format";
 import { countdown, formatLocalStart, nextRace } from "@/lib/schedule";
+import { latestShowcase, showcaseHref } from "@/lib/showcase";
 import { parseChoice, parseDriverCodes, withParams } from "@/lib/urlState";
 
 const driver = (id: string, code: string, team: string, color: string | null = "#FF8000"): DriverRef => ({
@@ -200,5 +201,25 @@ describe("schedule", () => {
     const s = formatLocalStart("2026-11-22T04:00:00Z", "en-US", "America/Los_Angeles");
     expect(s).toContain("Nov 21");
     expect(s).toContain("8:00");
+  });
+});
+
+describe("latest race card", () => {
+  const ev = (round: number, name: string, has_data: boolean) => ({ season: 2026, round, name, has_data });
+
+  // Why: the card was hard-coded and said "Brazil 2026" for a month after the season ended
+  // at Abu Dhabi; it must follow the last race that has data.
+  it("picks the last race with data and names it", () => {
+    const card = latestShowcase([ev(22, "Qatar Grand Prix", true), ev(23, "Abu Dhabi Grand Prix", true)]);
+    expect(card?.title).toBe("Latest race: 2026 Abu Dhabi Grand Prix");
+    expect(card && showcaseHref(card)).toBe("/races/2026/23/strategy?session=R");
+  });
+
+  // Why: a race that has happened but is not loaded yet (or is still to come) has no
+  // strategy to show; the card must not point at an empty page.
+  it("skips races without data and gives nothing when none have data", () => {
+    expect(latestShowcase([ev(20, "São Paulo Grand Prix", true), ev(21, "Las Vegas Grand Prix", false)])?.round).toBe(20);
+    expect(latestShowcase([ev(1, "Australian Grand Prix", false)])).toBeUndefined();
+    expect(latestShowcase([])).toBeUndefined();
   });
 });

@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 
 import { paths } from "./api/client";
 import { serverGetOrNull } from "./api/server";
-import type { EventDetail, ResultRow } from "./api/types";
+import type { EventDetail, EventSummary, ResultRow } from "./api/types";
 import { eventId } from "./format";
+import { latestShowcase, type ShowcaseExample } from "./showcase";
 
 export const FIRST_SEASON = 2023;
 export const LAST_SEASON = 2026;
@@ -26,4 +27,14 @@ export async function topCodes(event: EventDetail, session: string, n: number): 
   const rows = (await serverGetOrNull<ResultRow[]>(paths.results(event.id, session))) ?? [];
   const codes = rows.filter((r) => r.position != null).slice(0, n).map((r) => r.driver.code);
   return codes.length ? codes : event.drivers.slice(0, n).map((d) => d.code);
+}
+
+/** The latest race with data (this season, else the one before) as a showcase card. */
+export async function loadLatestShowcase(): Promise<ShowcaseExample | undefined> {
+  for (const season of [LAST_SEASON, LAST_SEASON - 1]) {
+    const events = await serverGetOrNull<EventSummary[]>(paths.events(season));
+    const latest = latestShowcase(events ?? []);
+    if (latest) return latest;
+  }
+  return undefined;
 }

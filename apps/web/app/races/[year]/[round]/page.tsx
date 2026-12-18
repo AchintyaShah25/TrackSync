@@ -6,14 +6,15 @@ import { EmptyState } from "@/components/ui/States";
 import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
 import type { ResultRow } from "@/lib/api/types";
-import { loadEvent } from "@/lib/race";
+import { loadEvent, loadLatestShowcase } from "@/lib/race";
 import { SHOWCASE } from "@/lib/showcase";
 
 export const revalidate = 86400;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
   const seen = new Set<string>();
-  return SHOWCASE.map((e) => ({ year: String(e.season), round: String(e.round) })).filter((p) => {
+  const latest = await loadLatestShowcase();
+  return [...SHOWCASE, ...(latest ? [latest] : [])].map((e) => ({ year: String(e.season), round: String(e.round) })).filter((p) => {
     const k = `${p.year}/${p.round}`;
     return seen.has(k) ? false : (seen.add(k), true);
   });

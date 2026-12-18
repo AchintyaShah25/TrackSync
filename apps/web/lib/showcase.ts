@@ -2,6 +2,8 @@
 // generated at build time with these exact selections so they load instantly even while
 // the free API sleeps (CLAUDE.md rule 5). Open decision in SPEC §9; easy to swap.
 
+import type { EventSummary } from "./api/types";
+
 export interface ShowcaseExample {
   title: string;
   blurb: string;
@@ -54,16 +56,27 @@ export const SHOWCASE: ShowcaseExample[] = [
     session: "Q",
     drivers: [],
   },
-  {
-    title: "Brazil 2026: the latest race",
+];
+
+/**
+ * The "latest race" card, derived from the season's events instead of hard-coded: the
+ * last event with data. The landing page revalidates daily, so the card follows the
+ * calendar (it said "Brazil 2026" for a month after the season ended).
+ */
+export function latestShowcase(events: Pick<EventSummary, "season" | "round" | "name" | "has_data">[]): ShowcaseExample | undefined {
+  const last = events.filter((e) => e.has_data).at(-1);
+  if (!last) return undefined;
+  return {
+    // Full official name: shortening "Brazilian Grand Prix" or "Italian Grand Prix" reads badly.
+    title: `Latest race: ${last.season} ${last.name}`,
     blurb: "Tire strategies from the most recent Grand Prix in our data.",
-    season: 2026,
-    round: 20,
+    season: last.season,
+    round: last.round,
     view: "strategy",
     session: "R",
     drivers: [],
-  },
-];
+  };
+}
 
 export const showcaseHref = (e: ShowcaseExample) => {
   // Forecast defaults are the preset itself, so the bare URL matches the pre-rendered page.

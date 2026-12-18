@@ -7,7 +7,7 @@ import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
 import type { EventSummary } from "@/lib/api/types";
 import { LAST_SEASON } from "@/lib/race";
-import { SHOWCASE, showcaseHref } from "@/lib/showcase";
+import { SHOWCASE, latestShowcase, showcaseHref } from "@/lib/showcase";
 
 // Statically generated and revalidated daily: loads instantly while the API sleeps.
 export const revalidate = 86400;
@@ -22,6 +22,9 @@ const VIEW_LABEL = {
 export default async function Home() {
   const events = (await serverGetOrNull<EventSummary[]>(paths.events(LAST_SEASON))) ?? [];
   const recent = events.filter((e) => e.has_data).slice(-3).reverse();
+  // The last card follows the calendar: the most recent race with data.
+  const latest = latestShowcase(events);
+  const examples = latest ? [...SHOWCASE, latest] : SHOWCASE;
 
   return (
     <div className="flex flex-col gap-16">
@@ -56,7 +59,7 @@ export default async function Home() {
       <section aria-labelledby="examples" className="flex flex-col gap-4">
         <SectionTitle id="examples">Start with an example</SectionTitle>
         <ul className="grid gap-4 sm:grid-cols-2">
-          {SHOWCASE.map((e) => (
+          {examples.map((e) => (
             <li key={showcaseHref(e)}>
               <Link
                 href={showcaseHref(e)}

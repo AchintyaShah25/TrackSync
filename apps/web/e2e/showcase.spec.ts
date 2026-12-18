@@ -55,6 +55,20 @@ for (const scheme of ["light", "dark"] as const) {
       expect(errors).toEqual([]);
     });
 
+    // Why: the "latest race" card is derived from the season's events (no longer hard-coded),
+    // and its strategy page is pre-built so it opens while the API sleeps. The fixtures were
+    // recorded when São Paulo (Brazilian GP, round 20) was the latest race.
+    test(`latest race card follows the data and opens a pre-built page (${scheme})`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto("/");
+      const card = page.getByRole("link", { name: /Latest race: 2026 Brazilian Grand Prix/ });
+      await expect(card).toHaveAttribute("href", "/races/2026/20/strategy?session=R");
+      await card.click();
+      await expect(page).toHaveURL(/\/races\/2026\/20\/strategy/);
+      await expect(page.locator("figure[aria-label^='Tire strategy']")).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
     // Why: the telemetry comparison is the headline chart; it must draw all four panels
     // from build-time data without any API call.
     test(`telemetry showcase draws four synced panels (${scheme})`, async ({ page }) => {
