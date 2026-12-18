@@ -81,7 +81,7 @@ main cost, so downsample and measure (`make db-size`) after each backfill.
 ## 4. API surface (v1)
 
 Public: `GET /health`, `/seasons`, `/seasons/{y}/events`, `/events/{id}`,
-`/events/{id}/results`, `/events/{id}/laps`, `/events/{id}/stints`,
+`/events/{id}/results`, `/events/{id}/laps`, `/events/{id}/lapchart`, `/events/{id}/stints`,
 `/events/{id}/traces?drivers=VER,NOR`, `/standings/{y}`, `/circuits/{id}`,
 `POST /strategy/simulate`.
 

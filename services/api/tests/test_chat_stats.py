@@ -67,6 +67,36 @@ async def test_query_params_are_validated(ctx):
         await run_query(ctx, "standings", {"season": 1999})
 
 
+async def test_old_seasons_say_not_recorded_instead_of_none(ctx):
+    """For Jolpica seasons the stats tool refuses SC claims and labels missing compounds.
+
+    Why: before 2023 we have no track status or compounds, and no pit stops before 2011
+    (decision 0045). Answering "no safety cars" or "Unknown tyres" would be false facts.
+    """
+    with pytest.raises(StatsError, match="not recorded"):
+        await run_query(ctx, "safety_cars", {"season": 2012, "race": "Brazil"})
+    strat = await run_query(ctx, "race_strategy", {"season": 2012, "race": "Brazil"})
+    assert strat["strategies"][0]["stints"] == ["Laps 1-2", "Laps 3-4"]
+    assert strat["strategies"][0]["stops"] == 1 and "not recorded" in strat["note"]
+    with pytest.raises(StatsError, match="pit stops are not recorded"):
+        await run_query(ctx, "race_strategy", {"season": 2009, "race": "Abu Dhabi"})
+    laps = await run_query(ctx, "lap_times", {"season": 2009, "race": "17", "drivers": ["BUT"]})
+    assert "not recorded before 2011" in laps["note"]
+    laps12 = await run_query(ctx, "lap_times", {"season": 2012, "race": "20", "drivers": ["BUT"]})
+    assert "exclude pit laps" in laps12["note"] and "safety car" in laps12["note"]
+
+
+async def test_wins_default_to_every_season_we_have(ctx):
+    """Without from_season, wins count from the first stored season (2009 in the seed).
+
+    Why: "how many wins does Button have" must include the backfilled years, not start
+    at 2023 as it used to.
+    """
+    result = await run_query(ctx, "wins", {"driver": "Button"})
+    assert result["seasons"] == "2009-2024" and result["total_wins"] == 1
+    assert result["wins"] == ["2012 Brazilian Grand Prix"]
+
+
 async def test_auth_verifier_caches_and_maps_statuses():
     """Valid tokens are cached (one auth-server call), rejected ones return None, outages 503.
 

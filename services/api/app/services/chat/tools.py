@@ -59,7 +59,8 @@ TOOLS: list[dict[str, Any]] = [
             "name": "query_stats",
             "description": (
                 "Get results, standings, lap times, strategies and other numbers from the "
-                "TrackSync database (2023 onward). Always use this for any statistic. Queries: "
+                "TrackSync database (2008 onward; tyre compounds and safety cars from 2023, "
+                "pit stops from 2011). Always use this for any statistic. Queries: "
                 + "; ".join(f"{name}: {desc}" for name, (_, desc) in QUERIES.items())
             ),
             "parameters": {

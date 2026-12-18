@@ -19,6 +19,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 MAX_ROWS = 25
+# Seasons before these come from Jolpica (decision 0045): no tyre compounds or track status
+# before 2023, and no pit stops before 2011. Answers must say "not recorded", never "none".
+DETAILED_FIRST_SEASON = 2023
+PITS_FIRST_SEASON = 2011
 
 
 class StatsError(Exception):
@@ -51,7 +55,7 @@ async def _season(ctx: StatsContext, season: int | None) -> int:
     if season is not None:
         exists = await ctx.conn.scalar(text("select 1 from seasons where year = :y"), {"y": season})
         if not exists:
-            raise StatsError(f"no data for season {season}; we cover 2023 onward")
+            raise StatsError(f"no data for season {season}; we cover 2008 onward")
         return season
     latest = await ctx.conn.scalar(
         text(
@@ -462,15 +466,28 @@ async def race_strategy(ctx: StatsContext, season: int | None = None, race=None,
         )
     ).all()
     if not rows:
+        if ev.season < PITS_FIRST_SEASON:
+            raise StatsError(
+                f"pit stops are not recorded for the {_race_label(ev)} (our data has them "
+                f"from {PITS_FIRST_SEASON})"
+            )
         raise StatsError(f"no stint data for the {_race_label(ev)}")
+    known = any(r.compound for r in rows)
     plans: dict[str, dict] = {}
     for r in rows:
         p = plans.setdefault(r.code, {"driver": r.full_name, "finish": r.position, "stints": []})
-        p["stints"].append(f"{(r.compound or '?').title()} laps {r.start_lap}-{r.end_lap}")
+        label = f"{r.compound.title()} laps" if known and r.compound else "Laps"
+        p["stints"].append(f"{label} {r.start_lap}-{r.end_lap}")
     out = list(plans.values())[: (1 if d else 10)]
     for p in out:
         p["stops"] = len(p["stints"]) - 1
-    return {"race": _race_label(ev), "strategies": out}
+    result = {"race": _race_label(ev), "strategies": out}
+    if not known:
+        result["note"] = (
+            f"tyre compounds are not recorded before {DETAILED_FIRST_SEASON}; stints come "
+            "from pit stop laps"
+        )
+    return result
 
 
 async def safety_cars(ctx: StatsContext, season: int | None = None, race=None):
@@ -483,6 +500,11 @@ async def safety_cars(ctx: StatsContext, season: int | None = None, race=None):
     ).all()
     if not laps:
         raise StatsError(f"no lap data for the {_race_label(ev)}")
+    if not any(r.track_status for r in laps):
+        raise StatsError(
+            f"safety car periods are not recorded for the {_race_label(ev)} (our data has "
+            f"them from {DETAILED_FIRST_SEASON}); do not say there were none"
+        )
     found = periods(race_sequence([(r.lap, r.track_status) for r in laps]))
     return {
         "race": _race_label(ev),
@@ -499,11 +521,17 @@ async def safety_cars(ctx: StatsContext, season: int | None = None, race=None):
 
 
 async def wins(
-    ctx: StatsContext, driver=None, team=None, from_season: int = 2023, to_season: int | None = None
+    ctx: StatsContext,
+    driver=None,
+    team=None,
+    from_season: int | None = None,
+    to_season: int | None = None,
 ):
     if not driver and not team:
         raise StatsError("give a driver or a team")
     to = await _season(ctx, to_season)
+    if from_season is None:  # every season we have
+        from_season = await ctx.conn.scalar(text("select min(year) from seasons")) or to
     d = await _driver(ctx, driver) if driver else None
     t = await _team(ctx, team) if team else None
     rows = (
@@ -601,9 +629,24 @@ async def lap_times(ctx: StatsContext, season: int | None = None, race=None, dri
     return {
         "race": _race_label(ev),
         "drivers": out,
-        "note": "chart series exclude pit and SC laps",
+        "note": _lap_note(ev.season),
         "chartable": refs,
     }
+
+
+def _lap_note(season: int) -> str:
+    """What the green-lap filter could and couldn't remove for this season (decision 0045)."""
+    if season >= DETAILED_FIRST_SEASON:
+        return "chart series exclude pit and SC laps"
+    if season >= PITS_FIRST_SEASON:
+        return (
+            "chart series exclude pit laps; safety car laps are not recorded before "
+            f"{DETAILED_FIRST_SEASON}, so they are included"
+        )
+    return (
+        f"pit stops and safety car laps are not recorded before {PITS_FIRST_SEASON}, so "
+        "chart series include them"
+    )
 
 
 async def next_race(ctx: StatsContext):

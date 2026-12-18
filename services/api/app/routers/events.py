@@ -8,6 +8,7 @@ from ..db import get_conn
 from ..schemas.common import AnySession, RaceSession, TraceSession
 from ..schemas.events import (
     EventDetail,
+    LapChartResponse,
     LapsPage,
     ResultRow,
     StrategyResponse,
@@ -55,6 +56,13 @@ async def get_laps(
     if cursor is not None and not cursor.rpartition(":")[2].isdigit():
         raise HTTPException(422, "invalid cursor")
     return await service.get_laps(conn, event_id, session, _split(drivers) or None, limit, cursor)
+
+
+@router.get("/{event_id}/lapchart", response_model=LapChartResponse)
+async def get_lapchart(event_id: int, conn: Conn, session: RaceSession = "R"):
+    """Per-driver positions, lap times and pit laps for the Laps tab (decision 0046)."""
+    await _require_event(event_id, conn)
+    return await service.get_lapchart(conn, event_id, session)
 
 
 @router.get("/{event_id}/stints", response_model=StrategyResponse)

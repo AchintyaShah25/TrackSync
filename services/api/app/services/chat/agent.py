@@ -58,7 +58,7 @@ async def _data_range(conn: AsyncConnection) -> tuple[int, int]:
             )
         )
     ).first()
-    return (row[0] or 2023, row[1] or datetime.now(UTC).year) if row else (2023, 2026)
+    return (row[0] or 2008, row[1] or datetime.now(UTC).year) if row else (2008, 2026)
 
 
 def _history(req: ChatRequest) -> list[dict]:

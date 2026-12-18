@@ -23,7 +23,7 @@ async def test_get_event_not_found(client):
 
     Why: shareable URLs can point at events that do not exist.
     """
-    for path in ("", "/results", "/laps", "/stints", "/traces?drivers=VER"):
+    for path in ("", "/results", "/laps", "/lapchart", "/stints", "/traces?drivers=VER"):
         assert (await client.get(f"/events/999901{path}")).status_code == 404, path
 
 
@@ -119,3 +119,59 @@ async def test_traces_validation_and_unknown_codes(client):
     assert t["traces"] == []
     r = (await client.get("/events/202416/traces?drivers=NOR&session=R")).json()
     assert r["traces"] == []
+
+
+async def test_availability_flags_match_each_era(client):
+    """Event detail says which views a race can fill: 2024 full, 2012 laps+stops, 2009 laps.
+
+    Why: the web hides tabs from these flags (decision 0046); a wrong flag shows an empty
+    tab or hides real data.
+    """
+    full = (await client.get("/events/202416")).json()["availability"]
+    assert full == {"laps": True, "positions": True, "stints": True, "compounds": True,
+                    "pit_stops": True, "traces": True, "forecast": False}  # fmt: skip
+    jolpica = (await client.get("/events/201220")).json()["availability"]
+    assert jolpica == {"laps": True, "positions": True, "stints": True, "compounds": False,
+                       "pit_stops": True, "traces": False, "forecast": False}  # fmt: skip
+    old = (await client.get("/events/200917")).json()["availability"]
+    assert old["laps"] and old["positions"]
+    assert not (old["stints"] or old["pit_stops"] or old["compounds"] or old["traces"])
+    future = (await client.get("/events/202422")).json()["availability"]
+    assert not any(future.values())
+
+
+async def test_lapchart_is_columnar_in_finishing_order_with_grid_and_pits(client):
+    """GET /events/{id}/lapchart gives per-driver columns, the grid as lap 0, and in-laps.
+
+    Why: this one small payload drives the position and lap-time charts for every season.
+    """
+    r = await client.get("/events/201220/lapchart")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total_laps"] == 4
+    assert [d["code"] for d in body["drivers"]] == ["BUT", "ALO"]
+    but, alo = body["series"]
+    assert but["driver_id"] == "button" and but["grid"] == 2
+    assert but["laps"] == [1, 2, 3, 4] and but["positions"] == [1, 1, 2, 1]
+    assert but["pit_laps"] == [2] and alo["pit_laps"] == []
+    assert alo["grid"] == 7 and alo["lap_time_ms"][0] == 91000
+
+
+async def test_lapchart_retirements_last_and_pit_lane_start_has_no_grid(client):
+    """A retired driver sorts after finishers; grid 0 (pit-lane start) becomes null.
+
+    Why: the chart must not draw a pit-lane starter from "P0" at the top of the chart.
+    """
+    body = (await client.get("/events/200917/lapchart")).json()
+    assert [s["driver_id"] for s in body["series"]] == ["button", "alonso"]
+    assert body["series"][1]["grid"] is None and body["series"][1]["laps"] == [1, 2]
+
+
+async def test_lapchart_empty_and_validation(client):
+    """A race without laps returns empty series; qualifying is not a lap-chart session.
+
+    Why: the Laps tab shows an empty state rather than crashing for unraced events.
+    """
+    body = (await client.get("/events/202422/lapchart")).json()
+    assert body["series"] == [] and body["total_laps"] == 0
+    assert (await client.get("/events/201220/lapchart?session=Q")).status_code == 422

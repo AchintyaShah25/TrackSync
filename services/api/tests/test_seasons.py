@@ -11,7 +11,7 @@ async def test_list_seasons_counts_events_and_completed(client):
     r = await client.get("/seasons")
     assert r.status_code == 200
     data = r.json()
-    assert [s["year"] for s in data] == [2024, 2023]
+    assert [s["year"] for s in data] == [2024, 2023, 2012, 2009]
     assert data[0] == {"year": 2024, "events": 2, "completed": 1}
     assert r.headers["cache-control"].startswith("public")
 
