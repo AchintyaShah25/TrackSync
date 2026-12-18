@@ -43,7 +43,7 @@ write a new record that supersedes the old one.
 | 0036 | Several models per provider in the LLM chain; chat cap sized to them | Accepted | 2026-11-15 |
 | 0037 | Embedding backfill: daily GitHub Actions run for production, manual locally | Accepted | 2026-11-15 |
 | 0038 | Keep Supabase's built-in email for magic links (for now) | Accepted | 2026-11-16 |
-| 0039 | Seasons 2008-2022: Jolpica depth, after Milestone 4 | Proposed | 2026-11-16 |
+| 0039 | Seasons 2008-2022: Jolpica depth, after Milestone 4 | Accepted (implemented by 0045, 0046) | 2026-11-16 |
 | 0040 | Keep magic-link sign-in; no emailed verification code | Accepted | 2026-12-18 |
 | 0041 | Error tracking without a hosted service: JSON logs, request ids, loud ETL failures | Accepted | 2026-12-18 |
 | 0042 | Accessibility: axe-core in e2e on every page; Lighthouse run by hand | Accepted | 2026-12-18 |

@@ -1,6 +1,6 @@
 # 0039: Seasons 2008-2022: Jolpica depth, after Milestone 4
 
-- **Status:** Proposed (planned for v2, after Milestone 4)
+- **Status:** Accepted (implemented 2026-12-18 by [0045](0045-jolpica-laps-and-pits-for-2008-2022.md) and [0046](0046-race-data-availability-and-laps-tab.md))
 - **Date:** 2026-11-16
 - **Milestone:** v2
 - **Refines:** the SPEC §8 backlog item "Backfill seasons 2018-2022"; builds on

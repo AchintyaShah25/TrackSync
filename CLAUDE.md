@@ -144,8 +144,12 @@ own data. Do not scrape news sites.
 
 **All four milestones shipped.** Milestone 4 (polish: JSON logs with request ids, axe
 a11y checks, "How it's built" page, README case study) shipped 2026-12-18; Milestone 3
-shipped 2026-11-16; Milestones 1-2 shipped 2026-11-15/16. Next: v2 backlog, starting with
-seasons 2008-2022 (decision 0039; start in plan mode). Render's build filter can skip a
+shipped 2026-11-16; Milestones 1-2 shipped 2026-11-15/16. **v2 in progress:** seasons
+2008-2022 (decisions 0039, 0045, 0046) are built: Jolpica laps and pit stops, a Laps tab,
+race tabs from `EventDetail.availability`. Remaining: `/deploy`, then the production
+backfill via the ETL workflow's `seasons` input (one run at a time, ~5 h each, newest
+first, `--missing-only` resumes), then a Vercel redeploy so season pages include 2008-2022.
+Render's build filter can skip a
 push whose last commit touches no API path: after a push, check that the GitHub deployments
 list shows the new commit for tracksync-api, else use Render's Manual Deploy. Open from M3:
 local embeddings backfill (`make rag-backfill` once a day until 0 left; Gemini free =

@@ -205,10 +205,12 @@ Free-tier limits change often; re-check provider pricing pages before each miles
 - Race-week time-trial leaderboard with server-side lap validation (checkpoints,
   plausible segment times, rate limits), freezing when the race ends, hall of fame
 - Race replay animation on the track map
-- Backfill seasons 2008-2022 from Jolpica, first v2 item after Milestone 4 (decision
-  0039): results, standings, lap times and pit stops (2011+); no telemetry, track map or
-  tyre compounds for those seasons. Extra charts (position chart, lap time distribution,
-  teammate head-to-head)
+- [x] Backfill seasons 2008-2022 from Jolpica, first v2 item after Milestone 4 (decisions
+  0039, 0045, 0046): results, standings, lap times and pit stops (2011+); no telemetry,
+  track map or tyre compounds for those seasons. Laps tab with a position chart and a
+  lap-time chart for every season; race tabs follow each race's data. Built 2026-12-18;
+  the production backfill runs on GitHub Actions after deploy
+- Extra charts: lap time distribution, teammate head-to-head
 
 ## 9. Open decisions
 

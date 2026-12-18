@@ -16,6 +16,7 @@ const FEATURES = [
     title: "Race analytics",
     body: [
       "The ETL downloads each session from OpenF1 and stores laps, tyre stints and each driver's fastest lap. Telemetry (about 3.7 samples a second) is resampled to 300 points a lap, so a two-driver comparison is about 6 KB.",
+      "Seasons 2008-2022 come from Jolpica: lap times, positions and pit stops, but no telemetry or tyre compounds. Each race reports which data it has, and its page shows only the tabs it can fill; the lap chart for a whole race is about 6 KB.",
       "Showcase pages are built at deploy time with their data inside and refreshed daily, so the first chart appears instantly even while the API is asleep.",
     ],
     link: { href: "/races/2024/16/telemetry?session=Q&drivers=VER,NOR", label: "Open the Monza telemetry" },

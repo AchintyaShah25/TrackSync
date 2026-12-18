@@ -10,8 +10,9 @@ needed. Showcase pages load instantly; other pages can take up to a minute the f
 while the free API wakes up. The architecture and tradeoffs are on the site's
 [How it's built](https://tracksync-ruddy.vercel.app/how-its-built) page.
 
-TrackSync covers every race from 2023 to the present: results and standings, lap telemetry
-comparisons, tyre strategy timelines and speed-colored track maps. It has a forecaster that
+TrackSync covers every race from 2023 to the present in full: results and standings, lap
+telemetry comparisons, tyre strategy timelines and speed-colored track maps. Seasons 2008 to
+2022 have results, standings, lap-by-lap position charts and pit stops (from 2011). It has a forecaster that
 replays a past race 500 times with the pit strategy you choose, and a chat assistant that
 answers rules, history and stats questions with sources. Everything works without an
 account; signing in (email magic link) lets you save views and set preferences.
@@ -49,12 +50,16 @@ flowchart LR
 
 ### Key design decisions
 
-There are 44 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
+There are 46 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
 the project most:
 
 - **Session data from OpenF1, not paid live timing** ([0004](docs/decisions/0004-session-data-from-openf1.md)).
   FastF1's telemetry source now needs an F1TV subscription. OpenF1's free history starts in
-  2023, which set the site's scope; FastF1 remains for results and circuit details.
+  2023, which set the scope for telemetry and tyre data. Seasons 2008-2022 come from
+  Jolpica with results, lap times and pit stops only, and each race page shows just the tabs
+  its data can fill ([0045](docs/decisions/0045-jolpica-laps-and-pits-for-2008-2022.md),
+  [0046](docs/decisions/0046-race-data-availability-and-laps-tab.md)). FastF1 remains for
+  Jolpica access and circuit details.
 - **Heavy work before the request** ([0001](docs/decisions/0001-decouple-etl-from-api.md),
   [0010](docs/decisions/0010-static-showcase-ssg-isr.md)). FastF1 and model fitting run only
   in the scheduled ETL, and the API reads precomputed rows. Showcase pages are pre-built
@@ -81,7 +86,7 @@ the project most:
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
 | Database size | 76 MB of the 500 MB free tier | 2026-12-18 |
-| Automated tests | 173 Python, 34 unit, 94 browser (axe checks included) | 2026-12-18 |
+| Automated tests | 199 Python, 43 unit, 110 browser (axe checks included) | 2026-12-18 |
 
 **Strategy forecaster.** A leave-one-race-out backtest (full results in
 [evals/racemodel/results.md](evals/racemodel/results.md)): settings were tuned on 22 dry
@@ -130,6 +135,11 @@ To load everything, run one season at a time: `make etl ARGS="--season 2023"`, t
 minutes the first time. Responses are cached in `.cache/`, so re-runs are fast and change no
 rows. The weekly job runs `--since-days 8`, which also fills in any completed race of the
 current season that is still missing data.
+
+Older seasons (2008-2022) come from Jolpica through FastF1, which allows 200 calls an hour,
+so a season takes about 1.5 hours: `make etl ARGS="--seasons 2008-2022 --missing-only"`
+loads them newest first and can be stopped and resumed. Production runs this on GitHub
+Actions with the ETL workflow's `seasons` input (decision 0045).
 
 To run the app without Docker, use `make db-up`, then
 `uv run --package tracksync-api uvicorn app.main:app --reload`, and then `pnpm --filter web dev`.
