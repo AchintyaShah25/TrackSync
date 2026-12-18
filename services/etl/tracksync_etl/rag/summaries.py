@@ -94,12 +94,15 @@ def race_summary(conn: Connection, ev) -> Document | None:
         lines.append(
             f"The fastest lap was {_lap_time(best.lap_time_ms)} by {name} on lap {best.lap}."
         )
+        # Seasons before 2023 come from Jolpica, which has no track status (decision
+        # 0045): say nothing rather than claim a race had no safety car.
+        has_status = any(lp.track_status for lp in laps)
         neutral = periods(race_sequence([(lp.lap, lp.track_status) for lp in laps]))
         sc = [p for p in neutral if p.kind == "SC"]
         vsc = [p for p in neutral if p.kind == "VSC"]
-        if not neutral:
+        if has_status and not neutral:
             lines.append("The race had no safety car or virtual safety car periods.")
-        else:
+        elif has_status:
             parts = []
             if sc:
                 parts.append(
@@ -117,11 +120,19 @@ def race_summary(conn: Connection, ev) -> Document | None:
     stints = conn.execute(STINTS_SQL, {"id": ev.id, "d": win.id}).all()
     if stints:
         stops = len(stints) - 1
-        plan = ", then ".join(
-            f"{(s.compound or 'unknown').title()} for {s.end_lap - s.start_lap + 1} laps"
-            for s in stints
-        )
-        lines.append(f"The winner made {stops} pit stop{'s' if stops != 1 else ''}: {plan}.")
+        made = f"The winner made {stops} pit stop{'s' if stops != 1 else ''}"
+        if any(s.compound for s in stints):
+            plan = ", then ".join(
+                f"{(s.compound or 'unknown').title()} for {s.end_lap - s.start_lap + 1} laps"
+                for s in stints
+            )
+            lines.append(f"{made}: {plan}.")
+        else:  # before 2023 the tyre compounds are not recorded
+            ins = [str(s.end_lap) for s in stints[:-1]]
+            if len(ins) > 1:
+                lines.append(f"{made}, on laps {', '.join(ins[:-1])} and {ins[-1]}.")
+            else:
+                lines.append(f"{made}" + (f", on lap {ins[0]}." if ins else "."))
     retired = [r.full_name for r in race if r.position is None]
     if retired:
         lines.append("Did not finish: " + ", ".join(retired) + ".")

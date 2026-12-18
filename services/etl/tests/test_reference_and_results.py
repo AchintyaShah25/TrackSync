@@ -99,3 +99,24 @@ def test_ids_and_slugs_are_deterministic():
     """
     assert event_id(2024, 16) == 202416
     assert slugify("São Paulo Grand Prix") == "sao-paulo-grand-prix"
+
+
+def test_old_schedules_keep_only_sessions_with_a_time():
+    """A 2008 schedule row (practice/qualifying dates, no times) keeps only the race.
+
+    Why: a date-only session would read as a midnight-UTC start and show a wrong local
+    time on the race page; the race keeps its start (Jolpica has race times from 2005).
+    """
+    import pandas as pd
+
+    row = {
+        "round": 1, "circuitId": "albert_park", "circuitName": "Albert Park",
+        "locality": "Melbourne", "country": "Australia", "raceName": "Australian Grand Prix",
+        "raceDate": pd.Timestamp("2008-03-16"), "raceTime": "04:30:00Z",
+        "fp1Date": pd.Timestamp("2008-03-14"), "fp1Time": None,
+        "qualifyingDate": pd.Timestamp("2008-03-15"), "qualifyingTime": None,
+    }  # fmt: skip
+    _, events = reference.event_rows(2008, pd.DataFrame([row]))
+    ev = events[0]
+    assert [s["code"] for s in ev["sessions"]] == ["R"]
+    assert ev["race_start_utc"] == datetime(2008, 3, 16, 4, 30, tzinfo=UTC)

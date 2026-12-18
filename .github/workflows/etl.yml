@@ -15,6 +15,9 @@ on:
       event:
         description: "Round number (needs season)"
         required: false
+      seasons:
+        description: "Backfill range, e.g. 2008-2022 (newest first, resumes, stops after 5h)"
+        required: false
       since_days:
         description: "Scheduled mode window in days"
         required: false
@@ -72,6 +75,7 @@ jobs:
           # Inputs go through env, never straight into the script (prevents injection).
           IN_SEASON: ${{ inputs.season }}
           IN_EVENT: ${{ inputs.event }}
+          IN_SEASONS: ${{ inputs.seasons }}
           IN_SINCE: ${{ inputs.since_days || '8' }}
           SCHEDULE: ${{ github.event.schedule }}
         run: |
@@ -80,6 +84,10 @@ jobs:
           args=()
           if [ "$SCHEDULE" = "30 9 * * *" ]; then
             args+=(--rag)
+          elif [ -n "$IN_SEASONS" ]; then
+            # Backfill (decision 0045): skip loaded events, stop before the job timeout.
+            [[ "$IN_SEASONS" =~ ^[0-9]{4}(-[0-9]{4})?$ ]] || { echo "seasons must be YYYY or YYYY-YYYY"; exit 1; }
+            args+=(--seasons "$IN_SEASONS" --missing-only --time-budget-min 300)
           elif [ -n "$IN_SEASON" ]; then
             is_int "$IN_SEASON" || { echo "season must be a number"; exit 1; }
             args+=(--season "$IN_SEASON")
@@ -92,3 +100,7 @@ jobs:
             args+=(--since-days "$IN_SINCE")
           fi
           uv run --frozen --no-dev --package tracksync-etl tracksync-etl "${args[@]}"
+      # Table sizes only (no connection details), to watch the 500 MB free-tier budget.
+      - name: Database size
+        if: ${{ inputs.seasons != '' }}
+        run: uv run --frozen --no-dev --package tracksync-etl python -m tracksync_etl.dbsize

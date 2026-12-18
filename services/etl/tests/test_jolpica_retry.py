@@ -73,3 +73,75 @@ def test_rate_limit_waits_a_full_minute_then_succeeds():
     with pytest.raises(ErgastInvalidRequestError):
         bad_request()
     assert sleeps == [60.0]
+
+
+def test_fastf1_hourly_cap_waits_without_using_up_attempts():
+    """FastF1's 200 calls/hour RateLimitExceededError waits in 5-minute steps, then retries.
+
+    Why: a 15-season backfill needs ~4,400 Jolpica calls; hitting the hourly cap must
+    pause the run, not fail every remaining event (decision 0045).
+    """
+    from fastf1.exceptions import RateLimitExceededError
+
+    sleeps, calls = [], []
+
+    @retry_transient(attempts=1, base_delay=1, sleep=sleeps.append)
+    def capped():
+        calls.append(1)
+        if len(calls) <= 3:
+            raise RateLimitExceededError("*.jolpi.ca: 200 calls/h")
+        return "ok"
+
+    assert capped() == "ok"
+    assert sleeps == [300.0, 300.0, 300.0]
+
+
+def test_fastf1_hourly_cap_gives_up_after_75_minutes():
+    """If the cap never clears, the error surfaces after 15 waits.
+
+    Why: a stuck limiter must not hang a CI job until its timeout.
+    """
+    from fastf1.exceptions import RateLimitExceededError
+
+    sleeps = []
+
+    @retry_transient(attempts=2, base_delay=1, sleep=sleeps.append)
+    def always():
+        raise RateLimitExceededError("*.jolpi.ca: 200 calls/h")
+
+    with pytest.raises(RateLimitExceededError):
+        always()
+    assert sleeps == [300.0] * 15
+
+
+class _Page:
+    """Stand-in for a FastF1 ErgastMultiResponse page."""
+
+    def __init__(self, rows, offset, limit, total, pages):
+        import pandas as pd
+
+        self.content = [pd.DataFrame(rows)]
+        self._response_headers = {"offset": offset, "limit": limit, "total": total}
+        self.total_results = total
+        self._pages = pages
+
+    def get_next_result_page(self):
+        return self._pages.pop(0)
+
+
+def test_all_pages_follows_jolpica_paging_to_the_end():
+    """Every 100-row page is fetched and concatenated, and no extra page is requested.
+
+    Why: Jolpica caps pages at 100 rows and a race has ~1,100 lap rows; stopping after
+    the first page would silently keep only the first few laps.
+    """
+    from tracksync_etl.sources.jolpica import _all_pages
+
+    rest = []
+    p3 = _Page([{"n": 5}], 4, 2, 5, rest)
+    p2 = _Page([{"n": 3}, {"n": 4}], 2, 2, 5, rest)
+    rest.extend([p2, p3])
+    p1 = _Page([{"n": 1}, {"n": 2}], 0, 2, 5, rest)
+    df = _all_pages(p1)
+    assert list(df["n"]) == [1, 2, 3, 4, 5]
+    assert rest == []

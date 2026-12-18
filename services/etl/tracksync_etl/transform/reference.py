@@ -56,7 +56,9 @@ def event_rows(season: int, schedule: pd.DataFrame) -> tuple[list[dict], list[di
         sessions = []
         for code, name, prefix in SESSION_COLUMNS:
             start = _session_start(row, prefix)
-            if start is not None:
+            # Old schedules (before ~2021) give practice/qualifying dates without times;
+            # a date-only session would read as a midnight-UTC start, so leave it out.
+            if start is not None and clean(row.get(f"{prefix}Time")) is not None:
                 sessions.append({"code": code, "name": name, "start_utc": start.isoformat()})
         race_start = _session_start(row, "race")
         is_sprint = any(s["code"] == "S" for s in sessions)

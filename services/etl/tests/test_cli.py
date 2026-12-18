@@ -220,3 +220,104 @@ def test_a_failed_knowledge_refresh_fails_the_run(monkeypatch):
     status, counts, error = store.finished
     assert status == "failed" and "wikipedia down" in counts["rag_error"]
     assert "knowledge base refresh failed" in error
+
+
+def test_season_ranges_parse_newest_first_and_reject_pre_2008():
+    """`--seasons 2008-2022` becomes 2022..2008; seasons before 2008 are refused.
+
+    Why: a backfill fills recent years first (most visited), and 2008 is the agreed floor
+    (decision 0039).
+    """
+    import pytest
+
+    assert cli.parse_args(["--seasons", "2008-2010"]).seasons == [2010, 2009, 2008]
+    assert cli.parse_args(["--seasons", "2015"]).seasons == [2015]
+    bad_args = [
+        ["--seasons", "2005-2010"],
+        ["--season", "2007"],
+        ["--season", "2012", "--seasons", "2010-2011"],
+        ["--seasons", "2010-2011", "--event", "3"],
+        ["--seasons", "abc"],
+        ["--seasons", "2012", "--missing-only", "--dry-run"],
+    ]
+    for bad in bad_args:
+        with pytest.raises(SystemExit):
+            cli.parse_args(bad)
+
+
+class _HasData:
+    """Store stub whose has_session_data says which events are already loaded."""
+
+    def __init__(self, loaded):
+        self.loaded = loaded
+
+        class _Conn:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        self.engine = type("E", (), {"connect": lambda _self: _Conn()})()
+
+    def has_session_data(self, conn, event_id):
+        return event_id in self.loaded
+
+
+def test_missing_only_skips_loaded_events():
+    """With --missing-only, events that already have results and laps are skipped.
+
+    Why: a backfill that stops at its time budget resumes where it left off instead of
+    re-downloading seasons it already loaded.
+    """
+    events = [_event(1), _event(2), _event(3)]
+    args = cli.parse_args(["--season", "2023", "--missing-only"])
+    now = datetime(2024, 1, 1, tzinfo=UTC)
+    chosen = cli.select_events(events, args, _HasData({202301, 202303}), now)
+    assert [e["round"] for e in chosen] == [2]
+
+
+def test_time_budget_stops_cleanly_and_ends_partial(monkeypatch):
+    """Past the time budget no new event starts, the run ends green (partial), listing them.
+
+    Why: a CI job killed at its timeout loses its cache and its etl_runs record; stopping
+    ourselves keeps both and lets the next run resume.
+    """
+    store, refits = FakeStore(), []
+    _patch(monkeypatch, store, _fake_pipeline(loaded_laps=900), refits)
+    clock = iter([0.0, 0.0] + [10_000.0] * 50)  # started, first check, then far past budget
+    monkeypatch.setattr(cli.time, "monotonic", lambda: next(clock))
+    assert cli.main(["--seasons", "2023-2024", "--time-budget-min", "60"]) == 0
+    status, counts, _ = store.finished
+    assert status == "partial"
+    assert counts["out_of_time"]
+
+
+def test_backfill_of_old_seasons_neither_refits_nor_refreshes_knowledge(monkeypatch):
+    """Loading 2012 laps triggers no model refit and no per-race knowledge refresh.
+
+    Why: old laps have no compounds to fit (0045), and refreshing hundreds of races'
+    knowledge inside a backfill would outlast the job; the daily --rag run covers them.
+    """
+    store, refits = FakeStore(), []
+
+    class OldPipeline:
+        def __init__(self, *a, **k):
+            pass
+
+        def ingest_schedule(self, season):
+            return [{"id": season * 100 + 1, "season": season, "round": 1,
+                     "race_start_utc": datetime(season, 3, 1, tzinfo=UTC)}]  # fmt: skip
+
+        def ingest_event(self, event):
+            report = EventReport(event["id"])
+            report.counts["laps"] = 1100
+            return report
+
+        def ingest_standings(self, season):
+            return 0
+
+    rag_calls = _patch(monkeypatch, store, OldPipeline, refits)
+    assert cli.main(["--seasons", "2011-2012"]) == 0
+    assert refits == []
+    assert rag_calls == []

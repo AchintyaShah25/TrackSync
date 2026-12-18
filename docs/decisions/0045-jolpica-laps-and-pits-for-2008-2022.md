@@ -1,0 +1,85 @@
+# 0045: Seasons 2008-2022 from Jolpica: laps, pit-stop stints, curated colours, Actions backfill
+
+- **Status:** Accepted
+- **Date:** 2026-12-18
+- **Milestone:** v2
+- **Implements:** [0039](0039-older-seasons-scope.md) (data side); the web side is
+  [0046](0046-race-data-availability-and-laps-tab.md)
+
+## Context
+Decision 0039 chose to add seasons 2008-2022 with results, standings, lap times and pit
+stops from Jolpica, after Milestone 4. Before building it we checked the sources and the
+code (2026-12-18):
+
+- **Jolpica** caps pages at 100 rows. A race has 750-1,400 lap rows, so 8-14 requests
+  per race. Pit stops start in 2011; 2010 returns none. Old schedules give practice and
+  qualifying dates without times.
+- **FastF1 3.9.2** limits its own Jolpica calls to 200 an hour and raises
+  `RateLimitExceededError` past that (its comment asks users not to change the limits).
+  Its limiter also records refused calls. About 290 calls a season means about 1.5 hours
+  a season, or about 22 hours for the 15 seasons.
+- **Schema:** `laps.compound`, `tyre_life`, `stint`, `track_status` and
+  `stints.compound` are nullable, so no migration is needed.
+- **Model fitting** read every race lap with no season filter.
+- **Size:** laps cost about 182 bytes a row locally. About 320,000 more laps is about
+  60 MB, which takes production from about 76 MB to about 140 MB (500 MB limit).
+
+## Options considered
+1. **Call Jolpica directly** with our own limiter at its published 500/hour: about
+   twice as fast. But it adds a second Jolpica client, and CLAUDE.md keeps Jolpica access
+   behind FastF1.
+2. **Keep FastF1 and wait out its cap:** about 22 hours of unattended run time, with no
+   new client code.
+3. **Stints from pit stops** with an unknown compound, or **no stints** before 2023.
+   Stints from stops let the strategy timeline show when each car stopped. With no
+   stints, that tab would be empty for 2011-2022.
+4. **Team colours:** one neutral colour for all old teams (unreadable on a 20-car
+   position chart), or a small curated map.
+5. **How to run the backfill:** locally into production (needs the production database
+   URL on a laptop), or GitHub Actions, which already holds that secret.
+
+## Decision
+- **Jolpica through FastF1, within its limits.** Laps (`lap_times`) and pit stops
+  (`pit_stops`) are paged 100 rows at a time. When FastF1's hourly cap is hit, the call
+  waits in 5-minute steps (up to 75 minutes) instead of failing the event.
+- **The Jolpica path skips OpenF1.** Seasons before 2023 never call OpenF1. Laps get
+  `lap_time_ms`, `position`, and `pit_in` on the stop lap and `pit_out` on the next lap.
+  `stint` is "stops so far + 1". `compound`, `tyre_life` and `track_status` stay null and
+  `is_accurate` is false.
+- **Stints:** from 2011 they are built from pit stops with a null compound. Stops on or
+  after a driver's last lap open no stint. Before 2011 there are no stints and `stint`
+  is null, rather than a made-up one-stop race.
+- **Model fitting** reads only `season >= 2023` (decision 0021's fit needs compounds).
+  Loading old laps doesn't trigger a refit.
+- **Team colours** come from a curated map (`transform/team_colors.py`):
+  - Teams still racing keep their 2023 OpenF1 colour.
+  - McLaren is silver until 2016 and Force India turns pink in 2017.
+  - Defunct teams get a colour close to their livery.
+  - A test keeps every pair of teams on the same grid at least 40 apart in RGB distance.
+- **Schedules:** a session goes into `events.sessions` only when it has a time, so there
+  are no fake midnight starts. The race keeps its start time.
+- **Race summaries** (knowledge base) leave out the safety-car sentence when there is no
+  track status. With no compounds they name the stop laps ("2 pit stops, on laps 23 and
+  57") instead of compounds.
+- **The backfill runs on GitHub Actions** with the new `seasons` input, which maps to
+  `--seasons 2008-2022 --missing-only --time-budget-min 300`:
+  - It runs newest season first.
+  - It skips events already loaded.
+  - It stops starting events after 5 hours and ends green ("partial"), listing what it
+    didn't reach. The next run resumes there.
+  - It doesn't refresh each race's knowledge; the daily full `--rag` run picks them up.
+  - A final step prints table sizes only.
+
+## Consequences
+- **Run time:** about 22 hours spread over about 5 runs. Runs must not be queued
+  together, because the `etl` concurrency group keeps only one pending run.
+- **Charts:** the position chart works for every season. The lap-time chart works too,
+  but it has no clean-lap flag before 2023, so the web app filters outliers itself.
+- **Strategy tab:** for 2011-2022 it shows stop timing with an unknown compound. For
+  2008-2010 it is hidden (0046).
+- **Chat** can answer lap, position and stop questions for old races. It must say
+  "not recorded" for safety cars and compounds there, not "none" (0046).
+- **Knowledge base:** grows by about 300 Wikipedia articles and summaries (about 1,800
+  chunks), about 2 days of the free Gemini embedding quota.
+- **If FastF1 raises its cap**, or Jolpica offers an authenticated tier, backfills get
+  faster with no code change. Live timing for older seasons stays out of scope (0004).

@@ -168,6 +168,35 @@ def test_race_summary_template_reads_like_a_race_report():
     assert "Did not finish: Yuki Tsunoda." in text_
 
 
+def test_old_race_summary_skips_unknown_safety_cars_and_compounds():
+    """A 2012 summary (Jolpica data) names the stop laps, not compounds, and no SC claim.
+
+    Why: before 2023 we have no track status or compounds (decision 0045); saying "no
+    safety car" or "Unknown for 20 laps" would put false facts in cited answers.
+    """
+    ev = _r(id=201220, season=2012, round=20, name="Brazilian Grand Prix",
+            race_start_utc=None, circuit="Interlagos", locality="Sao Paulo")  # fmt: skip
+    results = [
+        _r(session="R", position=1, grid=2, status="Finished", time_ms=None, laps=71,
+           id="button", full_name="Jenson Button", team="McLaren"),
+    ]  # fmt: skip
+    laps = [
+        _r(driver_id="button", lap=n, lap_time_ms=80000, track_status=None) for n in range(1, 72)
+    ]
+    stints = [
+        _r(compound=None, start_lap=1, end_lap=10),
+        _r(compound=None, start_lap=11, end_lap=40),
+        _r(compound=None, start_lap=41, end_lap=71),
+    ]
+    conn = FakeConn(
+        {summaries.RESULTS_SQL: results, summaries.LAPS_SQL: laps, summaries.STINTS_SQL: stints}
+    )
+    text_ = summaries.race_summary(conn, ev).sections[0][1]
+    assert "The winner made 2 pit stops, on laps 10 and 40." in text_
+    assert "safety car" not in text_
+    assert "Unknown" not in text_
+
+
 class FakeSession:
     def __init__(self, *responses):
         self.responses = list(responses)

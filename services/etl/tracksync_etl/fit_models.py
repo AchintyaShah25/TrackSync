@@ -24,7 +24,7 @@ RACE_LAPS_SQL = text(
            l.tyre_life, l.pit_in, l.pit_out, l.track_status, l.is_accurate, l.deleted
     from public.laps l
     join public.events e on e.id = l.event_id
-    where l.session = 'R'
+    where l.session = 'R' and e.season >= 2023  -- compounds exist from 2023 (decision 0045)
     order by l.event_id, l.driver_id, l.lap
     """
 )

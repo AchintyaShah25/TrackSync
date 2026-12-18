@@ -15,7 +15,7 @@ from .load.db import Store
 from .sources import circuit_info as circuit_source
 from .sources import jolpica
 from .sources.openf1 import OpenF1Client
-from .transform import geometry, laps, reference, results
+from .transform import geometry, jolpica_laps, laps, reference, results, team_colors
 from .transform.common import to_int
 
 log = logging.getLogger(__name__)
@@ -27,6 +27,10 @@ OPENF1_NAMES = {
     "Q": ("Qualifying",),
 }
 LAP_SESSIONS = ("R", "S")
+# OpenF1 (laps, stints, telemetry, positions, colours) starts here; older seasons get laps
+# and pit stops from Jolpica instead (decision 0045). Jolpica has pit stops from 2011.
+OPENF1_FIRST_SEASON = 2023
+JOLPICA_PITS_FIRST_SEASON = 2011
 TRACE_SESSIONS = ("Q", "R")
 # OpenF1 data for a session can still be filling in for a while; don't cache it before then.
 CACHE_AFTER = timedelta(days=3)
@@ -182,44 +186,15 @@ class Pipeline:
             report.skipped.append("no Jolpica results yet")
             return report
 
-        of1 = self.openf1_sessions(event)
-        if not of1:
-            report.skipped.append("no OpenF1 meeting found")
-        corrected_start = official_race_start(event, of1)
-
-        session_laps: dict[str, list[dict]] = {}
-        lap_rows: dict[str, list[dict]] = {}
-        stint_rows: dict[str, list[dict]] = {}
-        for code in LAP_SESSIONS:
-            s = of1.get(code)
-            if s is None:
-                continue
-            if code == "R":
-                results.apply_team_colors(bundle, self._get("drivers", s))
-            raw_laps = self._get("laps", s)
-            session_laps[code] = raw_laps
-            raw_stints = self._get("stints", s)
-            lap_rows[code] = laps.build_laps(
-                event_id=eid,
-                session=code,
-                laps=raw_laps,
-                stints=raw_stints,
-                pits=self._get("pit", s),
-                positions=self._get("position", s),
-                race_control=self._get("race_control", s),
-                session_end=datetime.fromisoformat(s["date_end"]),
-                number_to_driver=bundle.number_to_driver,
+        if season < OPENF1_FIRST_SEASON:
+            team_colors.apply_static_colors(bundle, season)
+            corrected_start = None
+            lap_rows, stint_rows = self._jolpica_laps(event, bundle, report)
+            traces, circuit_update = {}, None
+        else:
+            corrected_start, lap_rows, stint_rows, traces, circuit_update = self._openf1_data(
+                event, bundle, report
             )
-            stint_rows[code] = laps.build_stints(
-                event_id=eid,
-                session=code,
-                stints=raw_stints,
-                number_to_driver=bundle.number_to_driver,
-            )
-            if not raw_laps:
-                report.skipped.append(f"{code}: OpenF1 laps not available yet")
-
-        traces, circuit_update = self._traces_and_outline(event, of1, session_laps, bundle, report)
 
         if self.store is None:
             report.counts.update(
@@ -270,6 +245,69 @@ class Pipeline:
                     )
                     report.counts["circuit_outline"] = 1
         return report
+
+    def _openf1_data(self, event: dict, bundle: results.ResultBundle, report: EventReport):
+        """Laps, stints, fastest-lap traces and the circuit outline from OpenF1 (2023+)."""
+        eid = event["id"]
+        of1 = self.openf1_sessions(event)
+        if not of1:
+            report.skipped.append("no OpenF1 meeting found")
+        corrected_start = official_race_start(event, of1)
+
+        session_laps: dict[str, list[dict]] = {}
+        lap_rows: dict[str, list[dict]] = {}
+        stint_rows: dict[str, list[dict]] = {}
+        for code in LAP_SESSIONS:
+            s = of1.get(code)
+            if s is None:
+                continue
+            if code == "R":
+                results.apply_team_colors(bundle, self._get("drivers", s))
+            raw_laps = self._get("laps", s)
+            session_laps[code] = raw_laps
+            raw_stints = self._get("stints", s)
+            lap_rows[code] = laps.build_laps(
+                event_id=eid,
+                session=code,
+                laps=raw_laps,
+                stints=raw_stints,
+                pits=self._get("pit", s),
+                positions=self._get("position", s),
+                race_control=self._get("race_control", s),
+                session_end=datetime.fromisoformat(s["date_end"]),
+                number_to_driver=bundle.number_to_driver,
+            )
+            stint_rows[code] = laps.build_stints(
+                event_id=eid,
+                session=code,
+                stints=raw_stints,
+                number_to_driver=bundle.number_to_driver,
+            )
+            if not raw_laps:
+                report.skipped.append(f"{code}: OpenF1 laps not available yet")
+
+        traces, circuit_update = self._traces_and_outline(event, of1, session_laps, bundle, report)
+        return corrected_start, lap_rows, stint_rows, traces, circuit_update
+
+    def _jolpica_laps(self, event: dict, bundle: results.ResultBundle, report: EventReport):
+        """Race laps and pit-stop stints from Jolpica, for seasons before OpenF1 (0045)."""
+        season, rnd, eid = event["season"], event["round"], event["id"]
+        raw = [r for r in self.jolpica.lap_times(season, rnd) if r["driver_id"] in bundle.drivers]
+        if not raw:
+            report.skipped.append("R: no Jolpica lap times")
+            return {}, {}
+        has_pits = season >= JOLPICA_PITS_FIRST_SEASON
+        pits = self.jolpica.pit_stops(season, rnd) if has_pits else []
+        pits = [p for p in pits if p["driver_id"] in bundle.drivers]
+        rows = jolpica_laps.build_laps(
+            event_id=eid, session="R", laps=raw, pits=pits, has_pit_data=has_pits
+        )
+        stints = (
+            jolpica_laps.build_stints(event_id=eid, session="R", lap_rows=rows, pits=pits)
+            if has_pits
+            else []
+        )
+        return {"R": rows}, {"R": stints}
 
     # ---------------------------------------------------------------- traces
 
