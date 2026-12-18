@@ -31,3 +31,6 @@ supabase/.temp/
 # Playwright
 apps/web/test-results/
 apps/web/playwright-report/
+
+# Personal career notes drafted from the project (kept off the public repo)
+docs/drafts/resume-bullets.md

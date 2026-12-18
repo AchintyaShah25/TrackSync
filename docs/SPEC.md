@@ -165,8 +165,10 @@ a user cannot read another user's rows (RLS test); a guest can try every hero fe
 - [x] "How it's built" page on the site: architecture diagram and key tradeoffs (`/how-its-built`)
 - [x] Structured logging, basic error tracking, slow-query review (decision 0041)
 - [ ] Accessibility pass (keyboard nav, contrast, chart text summaries), Lighthouse pass
-- [ ] Draft a short write-up post on building the strategy simulator, using the fan chart
-- [ ] Draft resume bullets from the metrics and decision records
+- [x] Draft a short write-up post on building the strategy simulator, using the fan chart
+      (`docs/drafts/strategy-simulator-post.md`)
+- [x] Draft resume bullets from the metrics and decision records (kept out of git:
+      `docs/drafts/resume-bullets.md` is in `.gitignore`)
 
 Acceptance: a first-time visitor reaches an impressive chart in one click; README and
 "How it's built" page are complete. Then stop and ship.
