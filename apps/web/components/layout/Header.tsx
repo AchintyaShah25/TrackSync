@@ -1,11 +1,13 @@
 import Link from "next/link";
 
+import { loadLastSeason } from "@/lib/seasons";
+
 import { AccountMenu } from "../auth/AccountMenu";
 import { ThemeToggle } from "./ThemeToggle";
 
-const CURRENT_SEASON = 2026;
-
-export function Header() {
+// Server component: the "Seasons" link goes to the newest season the API knows about.
+export async function Header() {
+  const season = await loadLastSeason();
   return (
     <header className="border-b border-border">
       <div className="mx-auto flex h-14 max-w-[var(--content-max)] items-center justify-between px-[var(--gutter)]">
@@ -15,7 +17,7 @@ export function Header() {
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1 text-sm">
           <Link
-            href={`/seasons/${CURRENT_SEASON}`}
+            href={`/seasons/${season}`}
             className="whitespace-nowrap rounded-md px-2 py-2 text-muted hover:bg-surface-muted hover:text-fg sm:px-3"
           >
             Seasons

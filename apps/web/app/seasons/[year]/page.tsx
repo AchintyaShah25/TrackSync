@@ -8,14 +8,14 @@ import { cn } from "@/components/ui/cn";
 import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
 import type { EventSummary, StandingsResponse } from "@/lib/api/types";
-import { FIRST_SEASON, LAST_SEASON } from "@/lib/race";
+import { loadSeasons } from "@/lib/seasons";
 
 export const revalidate = 86400;
 
-const SEASONS = Array.from({ length: LAST_SEASON - FIRST_SEASON + 1 }, (_, i) => LAST_SEASON - i);
-
-export function generateStaticParams() {
-  return SEASONS.map((y) => ({ year: String(y) }));
+// Seasons come from the API (lib/seasons.ts); a season added after the deploy is built on
+// its first visit.
+export async function generateStaticParams() {
+  return (await loadSeasons()).map((y) => ({ year: String(y) }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/seasons/[year]">): Promise<Metadata> {
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/seasons/[year]">)
 
 export default async function SeasonPage({ params }: PageProps<"/seasons/[year]">) {
   const year = Number((await params).year);
+  const SEASONS = await loadSeasons();
   if (!SEASONS.includes(year)) notFound();
   const [events, standings] = await Promise.all([
     serverGetOrNull<EventSummary[]>(paths.events(year)),

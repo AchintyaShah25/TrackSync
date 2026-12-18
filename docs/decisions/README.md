@@ -47,3 +47,4 @@ write a new record that supersedes the old one.
 | 0040 | Keep magic-link sign-in; no emailed verification code | Accepted | 2026-12-18 |
 | 0041 | Error tracking without a hosted service: JSON logs, request ids, loud ETL failures | Accepted | 2026-12-18 |
 | 0042 | Accessibility: axe-core in e2e on every page; Lighthouse run by hand | Accepted | 2026-12-18 |
+| 0043 | The web app takes its seasons from the API, not a constant | Accepted | 2026-12-18 |

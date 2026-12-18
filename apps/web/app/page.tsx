@@ -3,10 +3,7 @@ import Link from "next/link";
 import { PinnedItems } from "@/components/me/PinnedItems";
 import { Countdown } from "@/components/race/Countdown";
 import { SectionTitle } from "@/components/ui/Card";
-import { paths } from "@/lib/api/client";
-import { serverGetOrNull } from "@/lib/api/server";
-import type { EventSummary } from "@/lib/api/types";
-import { LAST_SEASON } from "@/lib/race";
+import { loadCurrentEvents } from "@/lib/seasons";
 import { SHOWCASE, latestShowcase, showcaseHref } from "@/lib/showcase";
 
 // Statically generated and revalidated daily: loads instantly while the API sleeps.
@@ -20,10 +17,12 @@ const VIEW_LABEL = {
 } as const;
 
 export default async function Home() {
-  const events = (await serverGetOrNull<EventSummary[]>(paths.events(LAST_SEASON))) ?? [];
-  const recent = events.filter((e) => e.has_data).slice(-3).reverse();
+  // The newest season (countdown, "Browse") and the newest season with results (recent
+  // races, latest card); they differ only between seasons.
+  const { season, events, raced } = await loadCurrentEvents();
+  const recent = raced.filter((e) => e.has_data).slice(-3).reverse();
   // The last card follows the calendar: the most recent race with data.
-  const latest = latestShowcase(events);
+  const latest = latestShowcase(raced);
   const examples = latest ? [...SHOWCASE, latest] : SHOWCASE;
 
   return (
@@ -45,10 +44,10 @@ export default async function Home() {
               Try a telemetry comparison
             </Link>
             <Link
-              href={`/seasons/${LAST_SEASON}`}
+              href={`/seasons/${season}`}
               className="inline-flex h-10 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-surface-muted"
             >
-              Browse {LAST_SEASON}
+              Browse {season}
             </Link>
           </div>
         </div>
