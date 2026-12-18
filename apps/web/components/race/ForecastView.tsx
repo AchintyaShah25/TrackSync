@@ -121,7 +121,9 @@ export function ForecastView({
             { value: "RANDOM", label: "Random" },
             { value: "ACTUAL", label: "As raced" },
           ]}
-          onChange={(v) => update({ sc: v === "ACTUAL" ? "actual" : undefined })}
+          // Omit the param only when it equals this page's default: the showcase preset's
+          // default is "actual", so "random" must be written out or the click is lost.
+          onChange={(v) => update({ sc: v.toLowerCase() === defaults.safetyCars ? undefined : v.toLowerCase() })}
         />
       </div>
 

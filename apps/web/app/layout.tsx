@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Skip to content
           </a>
           <Header />
-          <main id="main" className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-8">
+          <main id="main" tabIndex={-1} className="mx-auto outline-none max-w-[var(--content-max)] px-[var(--gutter)] py-8">
             {children}
           </main>
           <Footer />

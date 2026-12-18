@@ -16,7 +16,7 @@
   --color-border-strong: #cfcfcb;
   --color-text: #1b1b1a;
   --color-text-muted: #5f5f5b;
-  --color-text-subtle: #8a8a85;
+  --color-text-subtle: #6e6e69; /* 4.6:1 or better on every light surface (WCAG AA, decision 0042) */
 
   /* The one accent (links, focus, active controls) */
   --color-accent: #0f766e;
@@ -98,7 +98,7 @@
   --color-border-strong: #3d3d3a;
   --color-text: #eeeeec;
   --color-text-muted: #a9a9a4;
-  --color-text-subtle: #7c7c77;
+  --color-text-subtle: #8b8b86; /* 4.6:1 or better on every dark surface */
 
   --color-accent: #2fb8a8;
   --color-accent-hover: #4fd1c1;

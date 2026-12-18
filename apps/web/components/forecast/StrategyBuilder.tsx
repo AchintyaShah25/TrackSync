@@ -15,6 +15,7 @@ import { compoundColor, compoundLabel } from "@/lib/charts/strategy";
 
 import { Button } from "../ui/Button";
 import { cn } from "../ui/cn";
+import { radioKeyDown, radioTabIndex } from "../ui/radio";
 
 /** Editable list of up to three strategies (each a list of dry stints). Controlled. */
 export function StrategyBuilder({
@@ -169,6 +170,7 @@ function Preset({ children, onClick }: { children: React.ReactNode; onClick: () 
 }
 
 function CompoundPicker({ label, value, onChange }: { label: string; value: DryCompound; onChange: (c: DryCompound) => void }) {
+  const options = DRY.map((c) => ({ value: c }));
   return (
     <div role="radiogroup" aria-label={label} className="inline-flex rounded-md border border-border p-0.5">
       {DRY.map((c) => (
@@ -177,8 +179,11 @@ function CompoundPicker({ label, value, onChange }: { label: string; value: DryC
           type="button"
           role="radio"
           aria-checked={c === value}
+          aria-label={compoundLabel(c)}
           title={compoundLabel(c)}
+          tabIndex={radioTabIndex(c, value, options)}
           onClick={() => onChange(c)}
+          onKeyDown={(e) => radioKeyDown(e, value, options, onChange)}
           className={cn(
             "inline-flex h-7 w-8 items-center justify-center gap-1 rounded-[calc(var(--radius-md)-2px)] text-xs",
             c === value ? "bg-surface-muted font-medium text-fg" : "text-muted hover:text-fg",
