@@ -1,0 +1,48 @@
+// Headline numbers (SPEC section 6), shown on /how-its-built and repeated in the README.
+// Hard-coded snapshots with their dates: the page never calls the API. Update them when a
+// number is re-measured, and keep the README table in step.
+
+export const REPO_URL = "https://github.com/AchintyaShah25/TrackSync";
+export const decisionUrl = (file: string) => `${REPO_URL}/blob/main/docs/decisions/${file}`;
+
+export const METRICS = {
+  tests: {
+    asOf: "2026-12-18",
+    python: 173, // pytest: api, etl, racemodel
+    webUnit: 34, // vitest
+    e2e: 94, // Playwright: desktop + mobile, light + dark, including axe checks
+  },
+  chat: {
+    asOf: "2026-11-15",
+    questions: 52,
+    retrievalHitAt5: 84, // %, rules + history questions
+    statsToolCompliance: 100, // %, stats answers that used query_stats
+    correctness: 96, // %, key facts, of the 51 answered
+  },
+  forecaster: {
+    heldOutRaces: 16, // dry 2026 races, leave-one-race-out
+    laps: 13867,
+    modelMaeS: 0.82,
+    trendMaeS: 0.98,
+    constantMaeS: 1.22,
+  },
+  latency: {
+    asOf: "2026-12-18",
+    readP95MedianMs: 192, // warm, from a home connection, network included
+    readP95WorstMs: 320,
+    simulateP95Ms: 346, // 2 strategies x 500 simulated races
+  },
+  database: {
+    asOf: "2026-12-18",
+    usedMb: 76, // local copy with 90 races and the knowledge base
+    limitMb: 500, // Supabase free tier
+  },
+  lighthouse: {
+    asOf: "2026-12-18",
+    performance: "99-100",
+    accessibility: 96,
+    bestPractices: 100,
+    seo: 100,
+  },
+  decisions: 43,
+} as const;

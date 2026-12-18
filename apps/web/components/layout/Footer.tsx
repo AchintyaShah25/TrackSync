@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-border">
@@ -17,6 +19,11 @@ export function Footer() {
             Jolpica-F1
           </a>
           . Circuit info via MultiViewer. For non-commercial use.
+        </p>
+        <p>
+          <Link className="underline hover:text-fg" href="/how-its-built">
+            How it&apos;s built
+          </Link>
         </p>
       </div>
     </footer>

@@ -69,6 +69,28 @@ for (const scheme of ["light", "dark"] as const) {
       expect(errors).toEqual([]);
     });
 
+    // Why: the "How it's built" page is part of Milestone 4's acceptance; it is fully static
+    // (no API), its diagram must fit phones, and its decision links must point at the repo.
+    test(`how it's built page explains the architecture (${scheme})`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto("/how-its-built");
+      await expect(page.getByRole("heading", { level: 1, name: "How it's built" })).toBeVisible();
+      for (const name of ["Architecture", "How the main features work", "Key tradeoffs", "By the numbers", "Data and licences"]) {
+        await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+      }
+      const diagram = page.getByRole("img", { name: /Data flows left to right/ });
+      await expect(diagram).toBeVisible();
+      await expect(diagram.locator("svg:visible")).toHaveCount(1); // one layout per screen size
+      await expect(page.getByRole("link", { name: "Decision 0004" })).toHaveAttribute(
+        "href",
+        "https://github.com/AchintyaShah25/TrackSync/blob/main/docs/decisions/0004-session-data-from-openf1.md",
+      );
+      await expect(page.getByRole("contentinfo").getByRole("link", { name: "How it's built" })).toBeVisible();
+      await noHorizontalOverflow(page);
+      await shot(page, "how-its-built", scheme);
+      expect(errors).toEqual([]);
+    });
+
     // Why: the telemetry comparison is the headline chart; it must draw all four panels
     // from build-time data without any API call.
     test(`telemetry showcase draws four synced panels (${scheme})`, async ({ page }) => {

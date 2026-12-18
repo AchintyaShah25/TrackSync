@@ -161,7 +161,7 @@ a user cannot read another user's rows (RLS test); a guest can try every hero fe
 - [ ] README as a case study: one-line pitch, live link, 60-90 s demo video or GIF,
       architecture diagram, 3-4 key design decisions linking to `docs/decisions/`,
       headline metrics (section 6), local setup in a few commands
-- [ ] "How it's built" page on the site: architecture diagram and key tradeoffs
+- [x] "How it's built" page on the site: architecture diagram and key tradeoffs (`/how-its-built`)
 - [x] Structured logging, basic error tracking, slow-query review (decision 0041)
 - [ ] Accessibility pass (keyboard nav, contrast, chart text summaries), Lighthouse pass
 - [ ] Draft a short write-up post on building the strategy simulator, using the fan chart
