@@ -149,9 +149,9 @@ shipped 2026-11-16; Milestones 1-2 shipped 2026-11-15/16. **v2 in progress:** se
 race tabs from `EventDetail.availability`. Remaining: `/deploy`, then the production
 backfill via the ETL workflow's `seasons` input (one run at a time, ~5 h each, newest
 first, `--missing-only` resumes), then a Vercel redeploy so season pages include 2008-2022.
-Render's build filter can skip a
-push whose last commit touches no API path: after a push, check that the GitHub deployments
-list shows the new commit for tracksync-api, else use Render's Manual Deploy. Open from M3:
+Render rebuilds the API on every push to main after CI passes (no build filter, decision
+0048); if a deploy still seems missing, the GitHub deployments list shows what Render
+deployed. Open from M3:
 local embeddings backfill (`make rag-backfill` once a day until 0 left; Gemini free =
 1000/day; it re-runs the eval when done). Production embeds via the daily
 09:30 UTC `--rag` cron (decision 0037). Magic links use Supabase's built-in email, capped
