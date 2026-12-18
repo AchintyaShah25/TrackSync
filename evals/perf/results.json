@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-18",
+  "base": "https://tracksync-api.onrender.com",
+  "wake_ms": 226,
+  "get_p95_ms_max": 320,
+  "get_p95_ms_median": 192,
+  "rows": [
+    {
+      "endpoint": "GET /seasons",
+      "n": 30,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 149,
+      "p95_ms": 205,
+      "bytes": 84
+    },
+    {
+      "endpoint": "GET /seasons/{year}/events",
+      "n": 30,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 150,
+      "p95_ms": 320,
+      "bytes": 2144
+    },
+    {
+      "endpoint": "GET /standings/{year}",
+      "n": 30,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 145,
+      "p95_ms": 224,
+      "bytes": 1077
+    },
+    {
+      "endpoint": "GET /events/{id}",
+      "n": 30,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 155,
+      "p95_ms": 184,
+      "bytes": 1049
+    },
+    {
+      "endpoint": "GET /events/{id}/results",
+      "n": 30,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 153,
+      "p95_ms": 178,
+      "bytes": 1093
+    },
+    {
+      "endpoint": "GET /events/{id}/stints",
+      "n": 30,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 169,
+      "p95_ms": 195,
+      "bytes": 1332
+    },
+    {
+      "endpoint": "GET /events/{id}/laps (500 rows)",
+      "n": 30,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 157,
+      "p95_ms": 178,
+      "bytes": 5132
+    },
+    {
+      "endpoint": "GET /events/{id}/traces (2 drivers)",
+      "n": 30,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 161,
+      "p95_ms": 192,
+      "bytes": 5808
+    },
+    {
+      "endpoint": "GET /circuits/{id}",
+      "n": 30,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 140,
+      "p95_ms": 158,
+      "bytes": 2158
+    },
+    {
+      "endpoint": "POST /strategy/simulate (2 strategies x 500 runs)",
+      "n": 6,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 273,
+      "p95_ms": 346,
+      "bytes": 1587
+    }
+  ]
+}

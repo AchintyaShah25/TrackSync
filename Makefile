@@ -27,10 +27,10 @@ LOCAL_DB_URL := postgresql://postgres:postgres@127.0.0.1:54322/postgres
 DATABASE_URL ?= $(LOCAL_DB_URL)
 export DATABASE_URL
 
-.PHONY: e2e help bootstrap clean-tools up down db-up migrate db-reset db-size etl test test-py test-web lint lint-py lint-web fmt eval rag-backfill
+.PHONY: e2e help bootstrap clean-tools up down db-up migrate db-reset db-size etl test test-py test-web lint lint-py lint-web fmt eval rag-backfill perf
 
 help: ## List commands
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
+	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
 bootstrap: ## Install Python 3.12, the venv, node deps, and the Supabase CLI (all repo-local)
 	$(UV) python install 3.12 --no-bin
@@ -110,3 +110,6 @@ eval: ## Race-model backtest + chat evals (retrieval always; full agent when LLM
 	$(UV) run --package tracksync-etl python evals/racemodel/backtest.py
 	$(UV) run --package tracksync-api python evals/chat/run_eval.py --check
 	$(UV) run --package tracksync-api python evals/chat/run_eval.py $(if $(GROQ_API_KEY)$(GEMINI_API_KEY),--agent,)
+
+perf: ## Warm API latency, p50/p95 per endpoint (production by default; ARGS="--base URL")
+	$(UV) run python evals/perf/latency.py $(ARGS)
