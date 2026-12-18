@@ -27,7 +27,7 @@ LOCAL_DB_URL := postgresql://postgres:postgres@127.0.0.1:54322/postgres
 DATABASE_URL ?= $(LOCAL_DB_URL)
 export DATABASE_URL
 
-.PHONY: e2e help bootstrap clean-tools up down db-up migrate db-reset db-size etl test test-py test-web lint lint-py lint-web fmt eval rag-backfill perf
+.PHONY: e2e help bootstrap clean-tools up down db-up migrate db-reset db-size etl test test-py test-web lint lint-py lint-web fmt eval rag-backfill perf screenshots
 
 help: ## List commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -89,6 +89,10 @@ test-web: ## vitest for the web app
 e2e: ## Playwright showcase tests (builds from fixtures, no API needed)
 	pnpm --filter web e2e:install
 	pnpm --filter web e2e
+
+screenshots: ## Re-capture the README screenshots into docs/images (fixture build; decision 0044)
+	@mkdir -p docs/images
+	cd apps/web && README_SHOTS=1 PLAYWRIGHT_BROWSERS_PATH=../../.tools/ms-playwright pnpm exec playwright test e2e/readme-shots.spec.ts --project=desktop
 
 lint: lint-py lint-web ## All linters and type checks
 
