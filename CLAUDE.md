@@ -142,12 +142,13 @@ own data. Do not scrape news sites.
 
 ## Current phase
 
-**Milestone 3: Chat agent, auth, light personalization**: built and tested locally (2026-11-16).
-Evals recorded 2026-11-15 (README; decisions 0034-0037). Open: local embeddings backfill
-(`make rag-backfill` once a day until 0 left; Gemini free = 1000/day; it re-runs the eval
-when done), then `/deploy` (migration 20261117090000; Render/Vercel env vars; Supabase redirect URL `https://tracksync-ruddy.vercel.app/auth/callback**` (wildcard needed); a separate
-Google Cloud project key for production Gemini; Supabase redirect URLs; GitHub secrets;
-the daily `--rag` cron backfills production once ETL_ENABLED is on). Milestones 1-2 shipped 2026-11-15/16.
+**Milestone 4: Polish and ship**: not started (start in plan mode). Milestone 3 (chat
+agent, sign-in, personalization) shipped 2026-11-16; Milestones 1-2 shipped 2026-11-15/16.
+Open from M3: local embeddings backfill (`make rag-backfill` once a day until 0 left;
+Gemini free = 1000/day; it re-runs the eval when done). Production embeds via the daily
+09:30 UTC `--rag` cron (decision 0037). Magic links use Supabase's built-in email, capped
+per hour (decision 0038). Only the Supabase publishable key is used anywhere (Vercel
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`, Render `SUPABASE_ANON_KEY`); never the secret key.
 Live: web https://tracksync-ruddy.vercel.app, API https://tracksync-api.onrender.com (decision 0018).
 After a model refit or showcase change, re-record web fixtures and redeploy Vercel without
 build cache (decision 0024).

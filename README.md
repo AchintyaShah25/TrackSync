@@ -1,5 +1,9 @@
 # TrackSync
 
+**Live site: [tracksync-ruddy.vercel.app](https://tracksync-ruddy.vercel.app)**. No sign-up
+needed. Showcase pages load instantly; other pages can take up to a minute the first time,
+while the free API wakes up.
+
 An unofficial Formula 1 analytics hub covering the 2023 season to the present. It
 includes race results and standings, a lap telemetry comparison, tyre strategy timelines,
 speed-colored track maps, a strategy forecaster that replays past races with different
