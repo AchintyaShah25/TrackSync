@@ -79,7 +79,7 @@ the project most:
 | Chat: stats answers that used the stats tool | **100%** (target 95%) | 2026-11-15 |
 | Chat: answers with the expected facts | **96%** of 51 answered | 2026-11-15 |
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
-| Lighthouse (production) | performance 99–100, best practices 100, SEO 100, accessibility 96 | 2026-12-18 |
+| Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
 | Database size | 76 MB of the 500 MB free tier | 2026-12-18 |
 | Automated tests | 173 Python, 34 unit, 94 browser (axe checks included) | 2026-12-18 |
 

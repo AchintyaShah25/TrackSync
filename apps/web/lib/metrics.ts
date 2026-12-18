@@ -39,8 +39,8 @@ export const METRICS = {
   },
   lighthouse: {
     asOf: "2026-12-18",
-    performance: "99-100",
-    accessibility: 96,
+    performance: "98-100",
+    accessibility: 100,
     bestPractices: 100,
     seo: 100,
   },

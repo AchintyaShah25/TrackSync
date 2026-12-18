@@ -142,10 +142,14 @@ own data. Do not scrape news sites.
 
 ## Current phase
 
-**Milestone 4: Polish and ship**: not started (start in plan mode). Milestone 3 (chat
-agent, sign-in, personalization) shipped 2026-11-16; Milestones 1-2 shipped 2026-11-15/16.
-Open from M3: local embeddings backfill (`make rag-backfill` once a day until 0 left;
-Gemini free = 1000/day; it re-runs the eval when done). Production embeds via the daily
+**All four milestones shipped.** Milestone 4 (polish: JSON logs with request ids, axe
+a11y checks, "How it's built" page, README case study) shipped 2026-12-18; Milestone 3
+shipped 2026-11-16; Milestones 1-2 shipped 2026-11-15/16. Next: v2 backlog, starting with
+seasons 2008-2022 (decision 0039; start in plan mode). Render's build filter can skip a
+push whose last commit touches no API path: after a push, check that the GitHub deployments
+list shows the new commit for tracksync-api, else use Render's Manual Deploy. Open from M3:
+local embeddings backfill (`make rag-backfill` once a day until 0 left; Gemini free =
+1000/day; it re-runs the eval when done). Production embeds via the daily
 09:30 UTC `--rag` cron (decision 0037). Magic links use Supabase's built-in email, capped
 per hour (decision 0038). Only the Supabase publishable key is used anywhere (Vercel
 `NEXT_PUBLIC_SUPABASE_ANON_KEY`, Render `SUPABASE_ANON_KEY`); never the secret key.

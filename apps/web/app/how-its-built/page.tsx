@@ -94,7 +94,7 @@ const NUMBERS = [
   {
     value: METRICS.lighthouse.performance,
     label: "Lighthouse performance",
-    note: `best practices ${METRICS.lighthouse.bestPractices}, SEO ${METRICS.lighthouse.seo}, ${fmtDate(METRICS.lighthouse.asOf)}`,
+    note: `accessibility ${METRICS.lighthouse.accessibility}, best practices ${METRICS.lighthouse.bestPractices}, SEO ${METRICS.lighthouse.seo}, ${fmtDate(METRICS.lighthouse.asOf)}`,
   },
 ];
 
