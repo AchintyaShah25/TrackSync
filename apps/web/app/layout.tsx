@@ -12,7 +12,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 export const metadata: Metadata = {
   title: { default: "TrackSync: F1 race analytics", template: "%s · TrackSync" },
   description:
-    "Unofficial Formula 1 analytics: telemetry comparison, tire strategy and track maps for 2023 onward.",
+    "Unofficial Formula 1 analytics: results and lap-by-lap positions from 2008; telemetry comparison, tire strategy and track maps from 2023.",
 };
 
 export const viewport: Viewport = {

@@ -42,11 +42,40 @@ export interface EventSummary {
   has_data: boolean;
 }
 
+/** Which race data exists (decision 0046); seasons before 2023 come from Jolpica (0045). */
+export interface Availability {
+  laps: boolean;
+  positions: boolean;
+  stints: boolean;
+  compounds: boolean;
+  pit_stops: boolean;
+  traces: boolean;
+  forecast: boolean;
+}
+
 export interface EventDetail extends EventSummary {
   drivers: DriverRef[];
   data_sessions: string[];
   trace_sessions: string[];
   total_laps: number | null;
+  availability: Availability;
+}
+
+export interface LapChartSeries {
+  driver_id: string;
+  grid: number | null;
+  laps: number[];
+  positions: (number | null)[];
+  lap_time_ms: (number | null)[];
+  pit_laps: number[];
+}
+
+export interface LapChartResponse {
+  event_id: number;
+  session: string;
+  total_laps: number;
+  drivers: DriverRef[];
+  series: LapChartSeries[];
 }
 
 export interface ResultRow {

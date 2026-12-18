@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { RaceTabs } from "@/components/race/RaceTabs";
 import { loadEvent } from "@/lib/race";
+import { visibleTabs } from "@/lib/raceViews";
 
 export default async function RaceLayout({ children, params }: LayoutProps<"/races/[year]/[round]">) {
   const event = await loadEvent(params);
@@ -25,7 +26,7 @@ export default async function RaceLayout({ children, params }: LayoutProps<"/rac
           {date ? ` · ${date}` : ""}
         </p>
       </div>
-      <RaceTabs base={`/races/${event.season}/${event.round}`} />
+      <RaceTabs base={`/races/${event.season}/${event.round}`} views={visibleTabs(event)} />
       {children}
     </div>
   );

@@ -6,9 +6,13 @@ import type { EventSummary } from "./api/types";
 // weekly ETL loads a new year's schedule in early January, and pages follow without a
 // code change or redeploy (they revalidate daily).
 
-/** OpenF1 history starts here (SPEC: 2023+). */
-export const FIRST_SEASON = 2023;
-/** Used only when /seasons cannot be read (API down during a build, or the e2e fixtures). */
+/** Oldest season we load: results, laps and pit stops from Jolpica (decisions 0039, 0045). */
+export const FIRST_SEASON = 2008;
+/**
+ * Used only when /seasons cannot be read (API down during a build, or the e2e fixtures):
+ * the OpenF1 seasons, whose pages every build has fixtures for.
+ */
+export const FALLBACK_FIRST_SEASON = 2023;
 export const FALLBACK_LAST_SEASON = 2026;
 
 interface SeasonRow {
@@ -22,7 +26,7 @@ export async function loadSeasons(): Promise<number[]> {
   const rows = await serverGetOrNull<SeasonRow[]>(paths.seasons()).catch(() => null);
   const years = (rows ?? []).filter((s) => s.year >= FIRST_SEASON && s.events > 0).map((s) => s.year);
   if (years.length) return years.sort((a, b) => b - a);
-  return Array.from({ length: FALLBACK_LAST_SEASON - FIRST_SEASON + 1 }, (_, i) => FALLBACK_LAST_SEASON - i);
+  return Array.from({ length: FALLBACK_LAST_SEASON - FALLBACK_FIRST_SEASON + 1 }, (_, i) => FALLBACK_LAST_SEASON - i);
 }
 
 /** The newest season with a schedule (it may not have raced yet, e.g. in January). */

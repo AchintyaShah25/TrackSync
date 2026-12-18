@@ -11,6 +11,7 @@ import { SHOWCASE, showcaseHref } from "../lib/showcase";
 const PAGES: [string, string][] = [
   ["landing", "/"],
   ["season", "/seasons/2025"],
+  ["older season", "/seasons/2008"],
   ["race", "/races/2024/16"],
   ...SHOWCASE.map((e): [string, string] => [`showcase ${e.view} ${e.season}/${e.round}`, showcaseHref(e)]),
   ["latest race strategy", "/races/2026/20/strategy?session=R"], // derived card; fixture data

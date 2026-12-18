@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { apiGet, paths } from "../api/client";
-import type { StrategyResponse, TracesResponse } from "../api/types";
+import type { LapChartResponse, StrategyResponse, TracesResponse } from "../api/types";
 
 export function useTraces(
   eventId: number,
@@ -19,6 +19,15 @@ export function useTraces(
     queryFn: ({ signal }) => apiGet<TracesResponse>(paths.traces(eventId, codes, session), { signal }),
     enabled: codes.length > 0,
     initialData: matchesInitial ? initial.data : undefined,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useLapChart(eventId: number, session: string, initial?: LapChartResponse) {
+  return useQuery({
+    queryKey: ["lapchart", eventId, session],
+    queryFn: ({ signal }) => apiGet<LapChartResponse>(paths.lapchart(eventId, session), { signal }),
+    initialData: initial && initial.session === session ? initial : undefined,
     placeholderData: keepPreviousData,
   });
 }

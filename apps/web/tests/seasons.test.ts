@@ -27,9 +27,10 @@ describe("seasons follow the API (season rollover)", () => {
       { year: 2026, events: 23, completed: 23 },
       { year: 2027, events: 24, completed: 0 },
       { year: 2023, events: 22, completed: 22 },
-      { year: 2022, events: 22, completed: 22 }, // before OpenF1 coverage: ignored
+      { year: 2008, events: 18, completed: 18 }, // Jolpica seasons count too (decision 0045)
+      { year: 2007, events: 17, completed: 17 }, // before our floor: ignored
     ]);
-    expect(await loadSeasons()).toEqual([2027, 2026, 2023]);
+    expect(await loadSeasons()).toEqual([2027, 2026, 2023, 2008]);
     expect(await loadLastSeason()).toBe(2027);
   });
 

@@ -48,7 +48,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Start with an example" })).toBeVisible();
-      await expect(page.locator("section[aria-labelledby=examples] li")).toHaveCount(5);
+      await expect(page.locator("section[aria-labelledby=examples] li")).toHaveCount(6);
       await expect(page.getByText(/not affiliated with/i)).toBeVisible();
       await noHorizontalOverflow(page);
       await shot(page, "landing", scheme);
@@ -117,6 +117,40 @@ for (const scheme of ["light", "dark"] as const) {
       await noHorizontalOverflow(page);
       await shot(page, "strategy", scheme);
       expect(errors).toEqual([]);
+    });
+
+    // Why: the Laps tab is the only chart for 2008-2022 races (decision 0046); the 2008
+    // showcase must draw every car's line and the lap-time chart from build-time data.
+    test(`laps showcase draws positions and lap times (${scheme})`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto("/races/2008/18/laps");
+      const positions = page.locator("figure[aria-label^='Race positions lap by lap']");
+      await expect(positions).toBeVisible();
+      // 18 of 20 cars: Coulthard and Piquet crashed on lap 1 and have no timed lap.
+      expect(await positions.locator(".recharts-line").count()).toBe(18);
+      await expect(positions).toHaveAttribute("aria-label", /Felipe Massa finished first/);
+      const times = page.locator("figure[aria-label^='Lap times']");
+      await expect(times.locator(".recharts-line")).toHaveCount(3); // HAM, MAS, GLO preset
+      await expect(page.getByText("Pit stops aren't recorded before 2011.")).toBeVisible();
+      await page.getByRole("radio", { name: "All laps" }).click();
+      await expect(page).toHaveURL(/laps=all/);
+      await noHorizontalOverflow(page);
+      await shot(page, "laps", scheme);
+      expect(errors).toEqual([]);
+    });
+
+    // Why: tabs follow each race's data (decision 0046): a 2008 race has no telemetry,
+    // strategy, forecast or map, while a 2024 race keeps all six views.
+    test(`race tabs follow the data each season has (${scheme})`, async ({ page }) => {
+      const tabs = page.getByRole("navigation", { name: "Race views" }).getByRole("link");
+      await page.goto("/races/2008/18");
+      await expect(tabs).toHaveText(["Results", "Laps"]);
+      await page.goto("/races/2024/16");
+      await expect(tabs).toHaveText(["Results", "Laps", "Telemetry", "Strategy", "Forecast", "Track map"]);
+      await page.goto("/races/2008/18/telemetry");
+      await expect(page.getByText("Not recorded for this season")).toBeVisible();
+      await page.goto("/seasons/2008");
+      await expect(page.getByText(/Telemetry, tyre compounds and track maps start in 2023/)).toBeVisible();
     });
 
     // Why: results and standings tables are the plain-data backbone of the site.

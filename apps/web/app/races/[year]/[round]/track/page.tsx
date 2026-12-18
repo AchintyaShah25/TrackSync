@@ -3,11 +3,12 @@ import { Suspense } from "react";
 
 import { TrackView } from "@/components/race/TrackView";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { EmptyState } from "@/components/ui/States";
+import { ViewUnavailable } from "@/components/race/ViewUnavailable";
 import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
 import type { Circuit, TracesResponse } from "@/lib/api/types";
 import { loadEvent, topCodes } from "@/lib/race";
+import { hasView } from "@/lib/raceViews";
 import { SHOWCASE, showcasePreset } from "@/lib/showcase";
 
 export const revalidate = 86400;
@@ -28,9 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TrackPage({ params }: Props) {
   const event = await loadEvent(params);
-  if (event.trace_sessions.length === 0) {
-    return <EmptyState title="No track data yet">The map appears after the weekly data update.</EmptyState>;
-  }
+  if (!hasView(event, "track")) return <ViewUnavailable event={event} view="track" />;
   const preset = showcasePreset(event.season, event.round, "track");
   const session = preset?.session ?? (event.trace_sessions.includes("Q") ? "Q" : "R");
   const code = preset?.drivers[0] ?? (await topCodes(event, session, 1))[0] ?? null;

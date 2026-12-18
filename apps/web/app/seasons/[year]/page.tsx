@@ -9,6 +9,7 @@ import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
 import type { EventSummary, StandingsResponse } from "@/lib/api/types";
 import { loadSeasons } from "@/lib/seasons";
+import { DETAILED_FIRST_SEASON, PITS_FIRST_SEASON } from "@/lib/raceViews";
 
 export const revalidate = 86400;
 
@@ -55,6 +56,14 @@ export default async function SeasonPage({ params }: PageProps<"/seasons/[year]"
         </nav>
       </div>
 
+      {year < DETAILED_FIRST_SEASON && (
+        <p className="text-sm text-muted">
+          For {year} we have results, standings and lap-by-lap positions
+          {year >= PITS_FIRST_SEASON ? ", plus pit stops" : ""}. Telemetry, tyre compounds and track maps start
+          in {DETAILED_FIRST_SEASON}.
+        </p>
+      )}
+
       <section aria-labelledby="calendar" className="flex flex-col gap-3">
         <SectionTitle id="calendar">Races</SectionTitle>
         <ol className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
@@ -65,7 +74,7 @@ export default async function SeasonPage({ params }: PageProps<"/seasons/[year]"
                   R{e.round} · {e.race_start_utc ? fmt.format(new Date(e.race_start_utc)) : "TBC"}
                   {e.format === "sprint" ? " · Sprint" : ""}
                 </span>
-                <span className="font-medium">{e.name.replace(" Grand Prix", " GP")}</span>
+                <span className={e.has_data ? "font-medium" : "font-medium text-muted"}>{e.name.replace(" Grand Prix", " GP")}</span>
                 <span className="text-xs text-muted">{e.locality ?? e.circuit_name}</span>
               </>
             );
@@ -76,7 +85,8 @@ export default async function SeasonPage({ params }: PageProps<"/seasons/[year]"
                     {body}
                   </Link>
                 ) : (
-                  <div className="flex h-full flex-col gap-0.5 p-4 opacity-60" aria-label={`${e.name}: no data yet`}>
+                  // Muted text rather than opacity, so it still meets WCAG AA contrast (0042).
+                  <div className="flex h-full flex-col gap-0.5 p-4" aria-label={`${e.name}: no data yet`}>
                     {body}
                   </div>
                 )}

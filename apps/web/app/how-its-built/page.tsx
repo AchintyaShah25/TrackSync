@@ -41,7 +41,7 @@ const FEATURES = [
 const TRADEOFFS = [
   {
     title: "OpenF1 instead of paid live timing",
-    body: "FastF1's telemetry source now needs an F1TV subscription. OpenF1's free history covers 2023 onward, which set the site's scope; FastF1 stays only for results and circuit details.",
+    body: "FastF1's telemetry source now needs an F1TV subscription. OpenF1's free history covers 2023 onward, which set the scope for telemetry and tyre data; 2008-2022 come from Jolpica with results, lap times and pit stops only. FastF1 stays only for Jolpica and circuit details.",
     file: "0004-session-data-from-openf1.md",
   },
   {

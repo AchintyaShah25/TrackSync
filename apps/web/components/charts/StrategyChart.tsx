@@ -45,15 +45,17 @@ export function StrategyChart({ data }: { data: StrategyResponse }) {
     [rows],
   );
   const used = COMPOUNDS.filter((c) => data.stints.some((s) => (s.compound ?? "").toUpperCase() === c));
+  // Seasons before 2023 have stints from pit stops but no compounds (decision 0045).
+  const unrecorded = data.stints.some((s) => !s.compound);
   const stops = typicalStops(rows);
   const summary = `Tire strategy for ${rows.length} drivers over ${data.total_laps} laps. ${
     stops === null ? "" : `Most drivers made ${stops} stop${stops === 1 ? "" : "s"}. `
-  }Compounds used: ${used.map((c) => compoundLabel(c)).join(", ") || "unknown"}.`;
+  }${used.length ? `Compounds used: ${used.map((c) => compoundLabel(c)).join(", ")}.` : "Tyre compounds were not recorded."}`;
 
   return (
     <figure aria-label={summary} className="flex flex-col gap-3">
       <figcaption className="sr-only">{summary}</figcaption>
-      <Legend compounds={used} />
+      <Legend compounds={used} unrecorded={unrecorded} />
       <div style={{ height: rows.length * ROW_HEIGHT + 56 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} layout="vertical" barCategoryGap={4} margin={{ top: 0, right: 12, bottom: 18, left: 0 }}>
@@ -103,7 +105,7 @@ export function StrategyChart({ data }: { data: StrategyResponse }) {
   );
 }
 
-function Legend({ compounds }: { compounds: string[] }) {
+function Legend({ compounds, unrecorded }: { compounds: string[]; unrecorded: boolean }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Compounds">
       {compounds.map((c) => (
@@ -116,6 +118,12 @@ function Legend({ compounds }: { compounds: string[] }) {
           {compoundLabel(c)}
         </li>
       ))}
+      {unrecorded && (
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: compoundColor(null) }} />
+          Compound not recorded{compounds.length ? "" : " (before 2023)"}
+        </li>
+      )}
     </ul>
   );
 }
@@ -131,7 +139,8 @@ function StrategyTooltip({ active, payload }: TooltipContentProps<ValueType, Nam
       </p>
       {row.stints.map((s) => (
         <p key={s.stint} className="text-muted">
-          Stint {s.stint}: {compoundLabel(s.compound)}, laps {s.start + 1}–{s.start + s.laps}
+          Stint {s.stint}: {s.compound ? compoundLabel(s.compound) : "compound not recorded"}, laps {s.start + 1}–
+          {s.start + s.laps}
         </p>
       ))}
     </TooltipBox>

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { StrategyView } from "@/components/race/StrategyView";
+import { ViewUnavailable } from "@/components/race/ViewUnavailable";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
 import type { StrategyResponse } from "@/lib/api/types";
 import { loadEvent, loadLatestShowcase } from "@/lib/race";
+import { hasView } from "@/lib/raceViews";
 import { SHOWCASE } from "@/lib/showcase";
 
 export const revalidate = 86400;
@@ -30,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function StrategyPage({ params }: Props) {
   const event = await loadEvent(params);
+  if (!hasView(event, "strategy")) return <ViewUnavailable event={event} view="strategy" />;
   const initial = await serverGetOrNull<StrategyResponse>(paths.stints(event.id, "R"));
   return (
     <Suspense fallback={<Skeleton className="h-[560px]" label="Loading tire strategy" />}>

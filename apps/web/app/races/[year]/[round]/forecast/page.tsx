@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ForecastView, type ForecastDefaults } from "@/components/race/ForecastView";
+import { ViewUnavailable } from "@/components/race/ViewUnavailable";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/States";
 import { paths } from "@/lib/api/client";
@@ -16,6 +17,7 @@ import {
   strategyLabel,
 } from "@/lib/charts/forecast";
 import { loadEvent } from "@/lib/race";
+import { hasView } from "@/lib/raceViews";
 import { SHOWCASE, showcasePreset } from "@/lib/showcase";
 
 export const revalidate = 86400;
@@ -54,6 +56,7 @@ function defaultsFor(event: EventDetail, stints: StrategyResponse): ForecastDefa
 
 export default async function ForecastPage({ params }: Props) {
   const event = await loadEvent(params);
+  if (!hasView(event, "forecast")) return <ViewUnavailable event={event} view="forecast" />;
   const stints = event.total_laps ? await serverGetOrNull<StrategyResponse>(paths.stints(event.id, "R")) : null;
   if (!stints || stints.stints.length === 0) {
     return (

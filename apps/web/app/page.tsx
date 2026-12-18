@@ -14,6 +14,7 @@ const VIEW_LABEL = {
   strategy: "Tire strategy",
   track: "Track map",
   forecast: "Strategy forecast",
+  laps: "Positions",
 } as const;
 
 export default async function Home() {
@@ -34,7 +35,8 @@ export default async function Home() {
           </h1>
           <p className="mt-4 text-muted">
             Compare drivers&apos; telemetry, follow each car&apos;s tire strategy and see where the
-            lap is won, for every Formula 1 race since 2023. No sign-up needed.
+            lap is won, for every Formula 1 race since 2023, with results and lap-by-lap positions back to
+            2008. No sign-up needed.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link

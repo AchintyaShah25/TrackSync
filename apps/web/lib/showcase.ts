@@ -9,9 +9,9 @@ export interface ShowcaseExample {
   blurb: string;
   season: number;
   round: number;
-  view: "telemetry" | "strategy" | "track" | "forecast";
+  view: "telemetry" | "strategy" | "track" | "forecast" | "laps";
   session: "Q" | "R";
-  drivers: string[]; // codes; telemetry uses two, track and forecast use one
+  drivers: string[]; // codes; telemetry uses two, track and forecast use one, laps highlights up to three
   /** forecast only: strategies in URL form ("M20-H33") and the safety-car mode. */
   strategies?: string[];
   safetyCars?: "random" | "actual";
@@ -48,6 +48,15 @@ export const SHOWCASE: ShowcaseExample[] = [
     safetyCars: "actual",
   },
   {
+    title: "Hamilton's last-corner title, lap by lap",
+    blurb: "Brazil 2008: Massa won at home, but Hamilton passed Glock in the final corners for fifth and the title by one point.",
+    season: 2008,
+    round: 18,
+    view: "laps",
+    session: "R",
+    drivers: ["HAM", "MAS", "GLO"],
+  },
+  {
     title: "Monaco, colored by speed",
     blurb: "Pole lap around the slowest circuit on the calendar, from hairpin to tunnel.",
     season: 2025,
@@ -79,8 +88,9 @@ export function latestShowcase(events: Pick<EventSummary, "season" | "round" | "
 }
 
 export const showcaseHref = (e: ShowcaseExample) => {
-  // Forecast defaults are the preset itself, so the bare URL matches the pre-rendered page.
-  if (e.view === "forecast") return `/races/${e.season}/${e.round}/forecast`;
+  // Forecast and lap-chart defaults are the preset itself, so the bare URL matches the
+  // pre-rendered page.
+  if (e.view === "forecast" || e.view === "laps") return `/races/${e.season}/${e.round}/${e.view}`;
   const q = new URLSearchParams({ session: e.session });
   if (e.drivers.length) q.set(e.view === "track" ? "driver" : "drivers", e.drivers.join(","));
   return `/races/${e.season}/${e.round}/${e.view}?${q.toString()}`;
