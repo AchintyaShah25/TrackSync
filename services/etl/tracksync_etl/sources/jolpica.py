@@ -23,6 +23,19 @@ RATE_LIMIT_DELAY = 60.0
 HOURLY_LIMIT_WAIT = 300.0
 HOURLY_LIMIT_WAITS = 15  # 75 minutes: always enough for a one-hour window
 PAGE_SIZE = 100  # Jolpica's maximum page size
+# Jolpica server-side failures (FastF1 reports only the HTTP reason phrase). On 2026-12-18
+# Jolpica answered 502, then 530 with no reason, for a while; the 2022 backfill lost its
+# last two races and the standings. Waits add up to ~28 minutes before an event fails.
+SERVER_ERROR_REASONS = (
+    "'Bad Gateway'",
+    "'Service Unavailable'",
+    "'Gateway Timeout'",
+    "'Internal Server Error'",
+    "'<none>'",
+    "'None'",
+    "''",
+)
+SERVER_ERROR_WAITS = (60.0, 120.0, 300.0, 600.0, 600.0)
 
 
 def _is_rate_limited(exc: Exception) -> bool:
@@ -30,6 +43,16 @@ def _is_rate_limited(exc: Exception) -> bool:
     from fastf1.exceptions import ErgastInvalidRequestError
 
     return isinstance(exc, ErgastInvalidRequestError) and "Too Many Requests" in str(exc)
+
+
+def _is_server_error(exc: Exception) -> bool:
+    """A Jolpica 5xx (or 530 with no reason) surfaced by FastF1; not a real bad request."""
+    from fastf1.exceptions import ErgastInvalidRequestError
+
+    if not isinstance(exc, ErgastInvalidRequestError):
+        return False
+    text = str(exc)
+    return any(f"Server response: {reason}" in text for reason in SERVER_ERROR_REASONS)
 
 
 def _is_hourly_limit(exc: Exception) -> bool:
@@ -51,6 +74,7 @@ def retry_transient(fn=None, *, attempts: int = 4, base_delay: float = 5.0, slee
         @functools.wraps(f)
         def inner(*args, **kwargs):
             hourly_waits = 0
+            server_waits = 0
             attempt = 0
             while True:
                 attempt += 1
@@ -67,6 +91,20 @@ def retry_transient(fn=None, *, attempts: int = 4, base_delay: float = 5.0, slee
                             HOURLY_LIMIT_WAITS,
                         )
                         sleep(HOURLY_LIMIT_WAIT)
+                        continue
+                    if _is_server_error(exc) and server_waits < len(SERVER_ERROR_WAITS):
+                        delay = SERVER_ERROR_WAITS[server_waits]
+                        server_waits += 1
+                        attempt -= 1
+                        log.warning(
+                            "Jolpica %s: server error (%s); retry in %.0fs (%d/%d)",
+                            f.__name__,
+                            str(exc).rsplit("Server response: ", 1)[-1],
+                            delay,
+                            server_waits,
+                            len(SERVER_ERROR_WAITS),
+                        )
+                        sleep(delay)
                         continue
                     network = isinstance(exc, (requests.ConnectionError, requests.Timeout))
                     limited = _is_rate_limited(exc)

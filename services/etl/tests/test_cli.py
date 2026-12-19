@@ -321,3 +321,37 @@ def test_backfill_of_old_seasons_neither_refits_nor_refreshes_knowledge(monkeypa
     assert cli.main(["--seasons", "2011-2012"]) == 0
     assert refits == []
     assert rag_calls == []
+
+
+def test_a_failed_standings_call_does_not_stop_the_other_seasons(monkeypatch):
+    """Standings that fail are recorded like a failed event; later seasons still load.
+
+    Why: on 2026-12-18 a Jolpica outage at the standings call ended the whole 2022 run;
+    in a multi-season backfill that would have dropped every remaining season.
+    """
+    store, refits = FakeStore(), []
+    loaded = []
+
+    class Flaky:
+        def __init__(self, *a, **k):
+            pass
+
+        def ingest_schedule(self, season):
+            return [{"id": season * 100 + 1, "season": season, "round": 1,
+                     "race_start_utc": datetime(season, 3, 1, tzinfo=UTC)}]  # fmt: skip
+
+        def ingest_event(self, event):
+            loaded.append(event["season"])
+            return EventReport(event["id"])
+
+        def ingest_standings(self, season):
+            if season == 2012:
+                raise RuntimeError("Bad Gateway")
+            return 40
+
+    _patch(monkeypatch, store, Flaky, refits)
+    assert cli.main(["--seasons", "2011-2012"]) == 1
+    assert loaded == [2012, 2011]
+    status, counts, error = store.finished
+    assert status == "failed" and "standings:2012" in counts["failed_events"]
+    assert counts["standings"] == 40 and "standings:2012" in error

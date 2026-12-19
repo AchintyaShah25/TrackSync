@@ -145,3 +145,61 @@ def test_all_pages_follows_jolpica_paging_to_the_end():
     df = _all_pages(p1)
     assert list(df["n"]) == [1, 2, 3, 4, 5]
     assert rest == []
+
+
+def test_jolpica_server_errors_wait_longer_and_recover():
+    """A Jolpica 502 or a reason-less 530 waits 1, then 2 minutes, and the call succeeds.
+
+    Why: on 2026-12-18 Jolpica answered 'Bad Gateway' then 530 for a while; without a retry
+    the 2022 backfill lost its last two races and the season's standings.
+    """
+    from fastf1.exceptions import ErgastInvalidRequestError
+
+    sleeps, calls = [], []
+    errors = ["Bad Gateway", "<none>"]
+
+    @retry_transient(attempts=1, base_delay=1, sleep=sleeps.append)
+    def flaky():
+        calls.append(1)
+        if errors:
+            raise ErgastInvalidRequestError(
+                f"Invalid request to Ergast (x)\nServer response: '{errors.pop(0)}'"
+            )
+        return "ok"
+
+    assert flaky() == "ok"
+    assert sleeps == [60.0, 120.0]
+
+
+def test_jolpica_outage_gives_up_after_the_waits_but_bad_requests_fail_at_once():
+    """A lasting outage fails after ~28 minutes of waits; a real 400 is never retried.
+
+    Why: one long outage must not hang a CI job forever, and a genuine bad request must
+    surface immediately.
+    """
+    from fastf1.exceptions import ErgastInvalidRequestError
+    from tracksync_etl.sources.jolpica import SERVER_ERROR_WAITS
+
+    sleeps = []
+
+    @retry_transient(attempts=1, base_delay=1, sleep=sleeps.append)
+    def down():
+        raise ErgastInvalidRequestError(
+            "Invalid request to Ergast (x)\nServer response: 'Service Unavailable'"
+        )
+
+    with pytest.raises(ErgastInvalidRequestError):
+        down()
+    assert sleeps == list(SERVER_ERROR_WAITS)
+
+    sleeps.clear()
+
+    @retry_transient(attempts=3, base_delay=1, sleep=sleeps.append)
+    def bad():
+        raise ErgastInvalidRequestError(
+            "Invalid request to Ergast (x)\nServer response: 'Bad Request'"
+        )
+
+    with pytest.raises(ErgastInvalidRequestError):
+        bad()
+    assert sleeps == []

@@ -102,5 +102,5 @@ jobs:
           uv run --frozen --no-dev --package tracksync-etl tracksync-etl "${args[@]}"
       # Table sizes only (no connection details), to watch the 500 MB free-tier budget.
       - name: Database size
-        if: ${{ inputs.seasons != '' }}
+        if: ${{ always() && inputs.seasons != '' }} # also after a partly failed backfill
         run: uv run --frozen --no-dev --package tracksync-etl python -m tracksync_etl.dbsize

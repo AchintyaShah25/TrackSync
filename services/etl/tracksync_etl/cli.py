@@ -157,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     run_id = store.start_run(vars(args)) if store else None
     totals: Counter = Counter()
     skipped: dict[int, list[str]] = {}
-    failures: dict[int, str] = {}
+    failures: dict[int | str, str] = {}  # event id, or "standings:<season>"
     status, error = "ok", None
     started = time.monotonic()
     needs_fit = False
@@ -196,7 +196,12 @@ def main(argv: list[str] | None = None) -> int:
                     skipped[event["id"]] = report.skipped
                     status = "partial" if status == "ok" else status
                 log.info("event %d: %s %s", event["id"], dict(report.counts), report.skipped or "")
-            totals["standings"] += pipeline.ingest_standings(season)
+            try:
+                totals["standings"] += pipeline.ingest_standings(season)
+            except Exception as exc:
+                # Like a failed event: record it, keep going with the other seasons.
+                log.exception("standings for %d failed", season)
+                failures[f"standings:{season}"] = f"{type(exc).__name__}: {str(exc)[:300]}"
         if out_of_time:
             log.warning("time budget used up; not started (seasons or event ids): %s", out_of_time)
             status = "partial" if status == "ok" else status
@@ -228,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
                 rag_error = f"{type(exc).__name__}: {str(exc)[:300]}"
         problems = []
         if failures:
-            problems.append(f"{len(failures)} event(s) failed: {sorted(failures)}")
+            problems.append(f"{len(failures)} event(s) failed: {sorted(failures, key=str)}")
         if fit_error:
             problems.append(f"model fit failed: {fit_error}")
         if rag_error:

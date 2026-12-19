@@ -83,3 +83,16 @@ code (2026-12-18):
   chunks), about 2 days of the free Gemini embedding quota.
 - **If FastF1 raises its cap**, or Jolpica offers an authenticated tier, backfills get
   faster with no code change. Live timing for older seasons stays out of scope (0004).
+
+## Follow-up (same day): first production run
+The 2022 run (GitHub run 50395367700, 71 minutes) loaded 20 of 22 races: 840 results,
+21,156 laps, 1,119 stints. Jolpica then answered 502 and later 530 for every request. Two
+races and the standings failed, and the standings exception ended the run, so the
+database-size step was skipped.
+
+Changes:
+- Jolpica server errors (FastF1 reports only the reason phrase: 'Bad Gateway', 'Service
+  Unavailable', 'Gateway Timeout', 'Internal Server Error', or none for 530) are retried
+  after 1, 2, 5, 10 and 10 minutes. A real 'Bad Request' still fails at once.
+- A failed standings call is recorded like a failed event, and later seasons still run.
+- The size step runs after a failed backfill too.
