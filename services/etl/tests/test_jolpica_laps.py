@@ -189,3 +189,46 @@ def test_pre_2011_races_skip_the_pit_stop_request(fixture_json):
     report = Pipeline(None, NoOpenF1(), jolpica_source=jol).ingest_event(_event(2008, 18))
     assert jol.pit_calls == 0
     assert report.counts["laps"] > 0 and report.counts["stints"] == 0
+
+
+def test_phantom_laps_without_a_position_are_dropped(fixture_json):
+    """A Jolpica lap row with no position is skipped; real rows keep position and time.
+
+    Why: Jolpica lists stray laps after a retirement (2018 Monza: Hartley, out on lap 1, on
+    lap 6). FastF1's DataFrame parser crashed on them, failing the 2018 Italian and US GPs
+    in the backfill, and keeping them would draw laps nobody drove.
+    """
+    from tracksync_etl.sources.jolpica import parse_lap_times
+
+    rows = parse_lap_times(fixture_json("jolpica_raw_laps_2018_14_subset.json"))
+    assert {r["driver_id"] for r in rows} == {"raikkonen", "hamilton"}
+    assert rows[0] == {"driver_id": "raikkonen", "lap": 7, "position": 1, "lap_time_ms": 84538}
+
+
+def test_lap_time_text_parses_minutes_seconds_and_hours():
+    """'1:27.009' → 87009 ms; seconds-only and hour forms work; missing or garbled → None.
+
+    Why: lap times now come as raw text, and a bad value should blank one lap, not fail
+    a whole race.
+    """
+    from tracksync_etl.sources.jolpica import lap_time_ms
+
+    assert lap_time_ms("1:27.009") == 87009
+    assert lap_time_ms("59.5") == 59500
+    assert lap_time_ms("1:02:03.4") == 3723400
+    assert lap_time_ms(None) is None and lap_time_ms("") is None and lap_time_ms("x:1") is None
+
+
+def test_raw_pit_stops_parse_and_skip_incomplete_rows():
+    """Raw pit-stop rows become {driver_id, stop, lap}; a row missing its lap is skipped.
+
+    Why: pit stops are parsed from raw JSON too, so a gap in Jolpica's data must not fail
+    the race either.
+    """
+    from tracksync_etl.sources.jolpica import parse_pit_stops
+
+    races = [
+        {"PitStops": [{"driverId": "vettel", "stop": "1", "lap": "19", "duration": "22.1"}]},
+        {"PitStops": [{"driverId": "vettel", "stop": "2"}]},
+    ]
+    assert parse_pit_stops(races) == [{"driver_id": "vettel", "stop": 1, "lap": 19}]

@@ -96,3 +96,22 @@ Changes:
   after 1, 2, 5, 10 and 10 minutes. A real 'Bad Request' still fails at once.
 - A failed standings call is recorded like a failed event, and later seasons still run.
 - The size step runs after a failed backfill too.
+
+## Follow-up (2026-12-19): backfill runs 1 and 2; phantom laps
+- **Run 1** (GitHub run 50421964103, 5 h 19 min, ended "partial" on its time budget)
+  loaded 2021, 2020, 2019 and 2018 rounds 1-3 with no failures. The database grew from
+  83.4 MB to 93.0 MB, about 3 MB per season (2022's re-run earlier showed 83.4 MB in all).
+  FastF1's 200 calls/hour cap sets the pace: about 100 minutes per season. Jolpica's own
+  429s (41 in this run) each recovered after one 60-second retry.
+- **Run 2** (run 50467810987) loaded 2018 rounds 4-21 except two, plus 2017, 2016 and
+  2015 rounds 1-5 (database 103.1 MB). The 2018 Italian GP (round 14) and United States
+  GP (round 18) failed with FastF1's `ValueError: All arrays must be of the same length`.
+- **Cause:** Jolpica lists a few lap rows without a `position` after a driver retired
+  (Monza 2018: Ricciardo on lap 46, but his laps stop at 23; Hartley, out on lap 1, on
+  lap 6). FastF1's DataFrame parser fails on any page that holds such a row.
+- **Change:** lap times and pit stops are now read through FastF1's raw result type
+  (same rate limit, cache and paging) and parsed by our own code, which drops rows
+  without a position and turns an unreadable lap time into a null instead of failing the
+  race. Results and standings still use FastF1's DataFrames.
+- `--missing-only` treats an event as loaded only when it has race results and race
+  laps, so the next run retries both races.

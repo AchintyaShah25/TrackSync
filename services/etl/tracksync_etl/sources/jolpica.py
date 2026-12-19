@@ -2,7 +2,8 @@
 
 Gives the schedule, official results, standings, and the stable Jolpica IDs we use as
 primary keys (docs/decisions/0005). For seasons before 2023 it also gives lap times and
-pit stops (decision 0045). Returns plain pandas DataFrames, or lists of dicts for laps.
+pit stops (decision 0045). Returns plain pandas DataFrames, or lists of dicts for laps
+and pit stops.
 """
 
 from __future__ import annotations
@@ -172,17 +173,22 @@ def _last_round(resp) -> int | None:
     return int(desc["round"].iloc[-1])
 
 
-def _all_pages(first) -> pd.DataFrame:
-    """Concatenate every page of a paged Ergast response (Jolpica caps pages at 100 rows)."""
-    frames, resp = [], first
+def _all_pages(first) -> list[dict]:
+    """Every race dict of a paged raw Ergast response (Jolpica caps pages at 100 rows).
+
+    Laps and pit stops are read as raw JSON, not FastF1 DataFrames: FastF1's parser fails
+    with "All arrays must be of the same length" on a page holding a row that lacks a field,
+    and Jolpica has such rows (2018 Italian and US GPs, decision 0045).
+    """
+    races, resp = [], first
     while True:
-        frames.extend(df for df in (getattr(resp, "content", None) or []) if not df.empty)
+        races.extend(resp)
         offset = int(resp._response_headers.get("offset", 0))
         limit = int(resp._response_headers.get("limit", 0))
         if limit <= 0 or offset + limit >= resp.total_results:
             break
         resp = _next_page(resp)
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+    return races
 
 
 @retry_transient
@@ -192,35 +198,65 @@ def _next_page(resp):
 
 @retry_transient
 def _lap_times_first(season: int, rnd: int):
-    return _ergast().get_lap_times(season, rnd, limit=PAGE_SIZE)
+    return _ergast().get_lap_times(season, rnd, result_type="raw", auto_cast=False, limit=PAGE_SIZE)
 
 
 @retry_transient
 def _pit_stops_first(season: int, rnd: int):
-    return _ergast().get_pit_stops(season, rnd, limit=PAGE_SIZE)
+    return _ergast().get_pit_stops(season, rnd, result_type="raw", auto_cast=False, limit=PAGE_SIZE)
+
+
+def lap_time_ms(text: str | None) -> int | None:
+    """'1:27.009' (or '27.009', '1:02:03.4') → milliseconds; None when missing or garbled."""
+    if not text:
+        return None
+    try:
+        seconds = 0.0
+        for part in str(text).split(":"):
+            seconds = seconds * 60 + float(part)
+    except ValueError:
+        return None
+    return round(seconds * 1000)
+
+
+def parse_lap_times(races: list[dict]) -> list[dict]:
+    """Raw Jolpica lap pages → [{driver_id, lap, position, lap_time_ms}].
+
+    Rows without a position are dropped: in Jolpica they are phantom laps listed after the
+    driver retired (2018 Monza has Ricciardo on lap 46, but his real laps stop at 23).
+    """
+    out = []
+    for race in races:
+        for lap in race.get("Laps", []):
+            for t in lap.get("Timings", []):
+                if not t.get("position") or not t.get("driverId"):
+                    continue
+                out.append(
+                    {
+                        "driver_id": t["driverId"],
+                        "lap": int(lap["number"]),
+                        "position": int(t["position"]),
+                        "lap_time_ms": lap_time_ms(t.get("time")),
+                    }
+                )
+    return out
+
+
+def parse_pit_stops(races: list[dict]) -> list[dict]:
+    """Raw Jolpica pit-stop pages → [{driver_id, stop, lap}]; incomplete rows are dropped."""
+    return [
+        {"driver_id": p["driverId"], "stop": int(p["stop"]), "lap": int(p["lap"])}
+        for race in races
+        for p in race.get("PitStops", [])
+        if p.get("driverId") and p.get("stop") and p.get("lap")
+    ]
 
 
 def lap_times(season: int, rnd: int) -> list[dict]:
     """Every timed race lap: [{driver_id, lap, position, lap_time_ms}] (laps from 1996)."""
-    df = _all_pages(_lap_times_first(season, rnd))
-    out = []
-    for r in df.itertuples(index=False):
-        t = getattr(r, "time", None)
-        out.append(
-            {
-                "driver_id": r.driverId,
-                "lap": int(r.number),
-                "position": int(r.position) if pd.notna(r.position) else None,
-                "lap_time_ms": int(t.total_seconds() * 1000) if pd.notna(t) else None,
-            }
-        )
-    return out
+    return parse_lap_times(_all_pages(_lap_times_first(season, rnd)))
 
 
 def pit_stops(season: int, rnd: int) -> list[dict]:
     """Race pit stops: [{driver_id, stop, lap}]. Jolpica has none before 2011."""
-    df = _all_pages(_pit_stops_first(season, rnd))
-    return [
-        {"driver_id": r.driverId, "stop": int(r.stop), "lap": int(r.lap)}
-        for r in df.itertuples(index=False)
-    ]
+    return parse_pit_stops(_all_pages(_pit_stops_first(season, rnd)))

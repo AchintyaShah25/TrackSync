@@ -114,13 +114,11 @@ def test_fastf1_hourly_cap_gives_up_after_75_minutes():
     assert sleeps == [300.0] * 15
 
 
-class _Page:
-    """Stand-in for a FastF1 ErgastMultiResponse page."""
+class _Page(list):
+    """Stand-in for a FastF1 ErgastRawResponse page: a list of race dicts plus paging."""
 
-    def __init__(self, rows, offset, limit, total, pages):
-        import pandas as pd
-
-        self.content = [pd.DataFrame(rows)]
+    def __init__(self, races, offset, limit, total, pages):
+        super().__init__(races)
         self._response_headers = {"offset": offset, "limit": limit, "total": total}
         self.total_results = total
         self._pages = pages
@@ -142,8 +140,7 @@ def test_all_pages_follows_jolpica_paging_to_the_end():
     p2 = _Page([{"n": 3}, {"n": 4}], 2, 2, 5, rest)
     rest.extend([p2, p3])
     p1 = _Page([{"n": 1}, {"n": 2}], 0, 2, 5, rest)
-    df = _all_pages(p1)
-    assert list(df["n"]) == [1, 2, 3, 4, 5]
+    assert [r["n"] for r in _all_pages(p1)] == [1, 2, 3, 4, 5]
     assert rest == []
 
 
