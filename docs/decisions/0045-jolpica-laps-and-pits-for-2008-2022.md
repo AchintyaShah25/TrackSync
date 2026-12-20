@@ -115,3 +115,16 @@ Changes:
   race. Results and standings still use FastF1's DataFrames.
 - `--missing-only` treats an event as loaded only when it has race results and race
   laps, so the next run retries both races.
+
+## Follow-up (2026-12-20): backfill complete
+- **Runs 3-5** (GitHub runs 50508035157, 50559088338, 50592596262) loaded the rest with
+  no failed events. Run 3 retried the 2018 Italian and US GPs first and loaded them (925
+  and 931 laps) with the raw-JSON parser. Run 5 ended "ok", not on its time budget.
+- **In total** 2008-2022 took seven runs and about 25 hours: the 2022 run and its re-run,
+  then five `seasons=2008-2021` runs. Jolpica answered about 40 "Too Many Requests" per
+  run, each recovered after one 60-second retry.
+- **Database:** 135.7 MB of 500 (laps 58.6 MB and 442,000 rows; knowledge base 29.5 MB;
+  traces 27.7 MB; results 3.0 MB; stints 2.5 MB). Each old season adds about 3 MB, under
+  the plan's 4 MB estimate. 19 seasons and 387 events.
+- **The no-pit-data seasons were not much faster.** 2008-2010 skip the pit-stop call,
+  but lap pages are most of the calls, so a season still took about 100 minutes.

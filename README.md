@@ -85,8 +85,8 @@ the project most:
 | Chat: answers with the expected facts | **96%** of 51 answered | 2026-11-15 |
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
-| Database size | 76 MB of the 500 MB free tier | 2026-12-18 |
-| Automated tests | 199 Python, 43 unit, 110 browser (axe checks included) | 2026-12-18 |
+| Database size | 136 MB of the 500 MB free tier (2008-2026) | 2026-12-20 |
+| Automated tests | 205 Python, 45 unit, 110 browser (axe checks included) | 2026-12-20 |
 
 **Strategy forecaster.** A leave-one-race-out backtest (full results in
 [evals/racemodel/results.md](evals/racemodel/results.md)): settings were tuned on 22 dry
@@ -105,7 +105,7 @@ no traffic model.
 **Chat assistant.** A 52-question golden set ([evals/chat](evals/chat/results.md)) measures
 retrieval hit@5, whether stats questions used the stats tool, and answer correctness by
 key facts (run with Groq `openai/gpt-oss-120b`). Gemini's free tier embeds 1,000 texts a
-day, so the 2,600-chunk knowledge base backfills over a few days
+day, so the 5,500-chunk knowledge base backfills over a few days
 ([decision 0034](docs/decisions/0034-gemini-daily-embedding-quota.md)): production through
 a daily GitHub Actions run, locally with `make rag-backfill`
 ([decision 0037](docs/decisions/0037-embedding-backfill-schedule.md)).
@@ -139,7 +139,8 @@ current season that is still missing data.
 Older seasons (2008-2022) come from Jolpica through FastF1, which allows 200 calls an hour,
 so a season takes about 1.5 hours: `make etl ARGS="--seasons 2008-2022 --missing-only"`
 loads them newest first and can be stopped and resumed. Production runs this on GitHub
-Actions with the ETL workflow's `seasons` input (decision 0045).
+Actions with the ETL workflow's `seasons` input (decision 0045); the full 2008-2022
+backfill took seven runs, about 25 hours, from 2026-12-18 to 2026-12-20.
 
 To run the app without Docker, use `make db-up`, then
 `uv run --package tracksync-api uvicorn app.main:app --reload`, and then `pnpm --filter web dev`.

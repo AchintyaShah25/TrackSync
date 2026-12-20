@@ -7,9 +7,9 @@ export const decisionUrl = (file: string) => `${REPO_URL}/blob/main/docs/decisio
 
 export const METRICS = {
   tests: {
-    asOf: "2026-12-18",
-    python: 199, // pytest: api, etl, racemodel
-    webUnit: 43, // vitest
+    asOf: "2026-12-20",
+    python: 205, // pytest: api, etl, racemodel
+    webUnit: 45, // vitest
     e2e: 110, // Playwright: desktop + mobile, light + dark, including axe checks
   },
   chat: {
@@ -33,8 +33,8 @@ export const METRICS = {
     simulateP95Ms: 346, // 2 strategies x 500 simulated races
   },
   database: {
-    asOf: "2026-12-18",
-    usedMb: 76, // local copy with 90 races and the knowledge base
+    asOf: "2026-12-20",
+    usedMb: 136, // production: 387 events (2008-2026) and the knowledge base
     limitMb: 500, // Supabase free tier
   },
   lighthouse: {

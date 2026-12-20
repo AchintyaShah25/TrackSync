@@ -189,7 +189,7 @@ allow-listed parameterized queries only.
 
 | Resource | Limit to respect | Strategy |
 |---|---|---|
-| Supabase DB | 500 MB | Aggregates + downsampled traces; 2023+ only; measure after backfills |
+| Supabase DB | 500 MB | Aggregates + downsampled traces; telemetry 2023+ only, laps from 2008; measure after backfills |
 | Supabase activity | Pauses after 7 idle days | Weekly ETL writes |
 | Render bandwidth | ~5 GB/month | Small JSON, gzip, client caching, static showcase pages |
 | Render cold start | Sleeps after ~15 min | Static showcase pages; loading states |
@@ -209,7 +209,7 @@ Free-tier limits change often; re-check provider pricing pages before each miles
   0039, 0045, 0046): results, standings, lap times and pit stops (2011+); no telemetry,
   track map or tyre compounds for those seasons. Laps tab with a position chart and a
   lap-time chart for every season; race tabs follow each race's data. Built 2026-12-18;
-  the production backfill runs on GitHub Actions after deploy
+  production backfill done 2026-12-20 (seven GitHub Actions runs; database 136 MB)
 - Extra charts: lap time distribution, teammate head-to-head
 
 ## 9. Open decisions
