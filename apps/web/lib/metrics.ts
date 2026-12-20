@@ -44,5 +44,5 @@ export const METRICS = {
     bestPractices: 100,
     seo: 100,
   },
-  decisions: 46,
+  decisions: 49,
 } as const;

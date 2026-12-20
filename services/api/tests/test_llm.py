@@ -233,3 +233,62 @@ def test_urllib_transport_names_a_client_instead_of_python_urllib(monkeypatch):
     client.urllib_transport("https://llm.test/v1", {"Authorization": "Bearer k"}, b"{}", 5)
     assert seen["User-agent"] == client.USER_AGENT
     assert seen["Authorization"] == "Bearer k"
+
+
+GROQ_CALL = {
+    "id": "call_1",
+    "type": "function",
+    "function": {"name": "query_stats", "arguments": "{}"},
+}
+
+
+async def test_gemini_gets_a_placeholder_signature_for_another_models_tool_call():
+    """A Groq tool call sent on to Gemini carries the placeholder; Gemini's own keep theirs.
+
+    Why: Gemini rejects any earlier tool call without a thought signature (HTTP 400). When
+    Groq hit its rate limit mid-answer, the chain's last fallback failed every time, so a
+    busy minute on Groq became "all providers down" (found in the 2026-12-20 eval run).
+    """
+    own = {**GROQ_CALL, "id": "call_2", "extra_content": {"google": {"thought_signature": "real"}}}
+    history = [
+        {"role": "user", "content": "q"},
+        {"role": "assistant", "content": "", "tool_calls": [GROQ_CALL, own]},
+        {"role": "tool", "tool_call_id": "call_1", "content": "{}"},
+    ]
+    script = Script(ok("answer"))
+    await client("gemini", script).chat(history)
+    sent = script.calls[0][2]["messages"][1]["tool_calls"]
+    assert sent[0]["extra_content"]["google"]["thought_signature"] == (
+        "skip_thought_signature_validator"
+    )
+    assert sent[1]["extra_content"]["google"]["thought_signature"] == "real"
+    assert "extra_content" not in history[1]["tool_calls"][0]  # caller's list unchanged
+
+
+async def test_other_providers_get_tool_calls_unchanged():
+    """Groq receives earlier tool calls exactly as they were, with nothing added.
+
+    Why: the placeholder is a Gemini-only field; other providers must see standard
+    OpenAI messages.
+    """
+    history = [
+        {"role": "user", "content": "q"},
+        {"role": "assistant", "content": "", "tool_calls": [GROQ_CALL]},
+        {"role": "tool", "tool_call_id": "call_1", "content": "{}"},
+    ]
+    script = Script(ok("answer"))
+    await client("groq", script).chat(history)
+    assert script.calls[0][2]["messages"][1]["tool_calls"] == [GROQ_CALL]
+
+
+def test_optional_season_arguments_accept_null():
+    """search_knowledge and simulate_strategy allow season: null.
+
+    Why: gpt-oss-20b sends null for an unused optional season, and Groq rejects a tool call
+    that breaks the schema, which knocked that fallback model out of the chain.
+    """
+    from app.services.chat.tools import TOOLS
+
+    by_name = {t["function"]["name"]: t["function"]["parameters"]["properties"] for t in TOOLS}
+    assert by_name["search_knowledge"]["season"]["type"] == ["integer", "null"]
+    assert by_name["simulate_strategy"]["season"]["type"] == ["integer", "null"]

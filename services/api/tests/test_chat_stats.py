@@ -71,14 +71,15 @@ async def test_old_seasons_say_not_recorded_instead_of_none(ctx):
     """For Jolpica seasons the stats tool refuses SC claims and labels missing compounds.
 
     Why: before 2023 we have no track status or compounds, and no pit stops before 2011
-    (decision 0045). Answering "no safety cars" or "Unknown tyres" would be false facts.
+    (decision 0045). Answering "no safety cars" or "Unknown tyres" would be false facts, and
+    a stop count pieced together from an article was wrong in the 2026-12-20 eval.
     """
     with pytest.raises(StatsError, match="not recorded"):
         await run_query(ctx, "safety_cars", {"season": 2012, "race": "Brazil"})
     strat = await run_query(ctx, "race_strategy", {"season": 2012, "race": "Brazil"})
     assert strat["strategies"][0]["stints"] == ["Laps 1-2", "Laps 3-4"]
     assert strat["strategies"][0]["stops"] == 1 and "not recorded" in strat["note"]
-    with pytest.raises(StatsError, match="pit stops are not recorded"):
+    with pytest.raises(StatsError, match=r"pit stops are not recorded.*do not count stops"):
         await run_query(ctx, "race_strategy", {"season": 2009, "race": "Abu Dhabi"})
     laps = await run_query(ctx, "lap_times", {"season": 2009, "race": "17", "drivers": ["BUT"]})
     assert "not recorded before 2011" in laps["note"]
@@ -95,6 +96,28 @@ async def test_wins_default_to_every_season_we_have(ctx):
     result = await run_query(ctx, "wins", {"driver": "Button"})
     assert result["seasons"] == "2009-2024" and result["total_wins"] == 1
     assert result["wins"] == ["2012 Brazilian Grand Prix"]
+
+
+async def test_next_race_between_seasons_says_none_is_scheduled(ctx, monkeypatch):
+    """With nothing ahead in the schedule, next is null with a note, and last stays.
+
+    Why: in the off-season the model read the last race (already run) as the next one;
+    the 2026-12-20 eval caught it naming a December race as "next" on 20 December.
+    """
+    from datetime import UTC, datetime
+
+    from app.services.chat import stats
+
+    class Later(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2100, 1, 1, tzinfo=UTC)
+
+    monkeypatch.setattr(stats, "datetime", Later)
+    r = await run_query(ctx, "next_race", {})
+    assert r["next"] is None
+    assert "do not present the last race" in r["note"]
+    assert r["last"]["race"]
 
 
 async def test_auth_verifier_caches_and_maps_statuses():

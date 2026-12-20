@@ -8,6 +8,7 @@ thread (`asyncio.to_thread`) so the event loop stays free. The HTTP layer is an 
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
 import logging
 import urllib.error
@@ -19,6 +20,27 @@ from typing import Any
 log = logging.getLogger(__name__)
 
 USER_AGENT = "f1-analytics-api/0.1 (unofficial, non-commercial)"
+
+# Gemini requires a thought signature on every earlier tool call in a conversation. Calls made
+# by another model (Groq, before the chain fell back) have none, so they get Google's
+# documented placeholder for "a call from elsewhere" (decision 0049).
+GEMINI_FOREIGN_CALL_SIGNATURE = "skip_thought_signature_validator"
+
+
+def sign_foreign_tool_calls(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A copy of `messages` where unsigned assistant tool calls carry the placeholder.
+
+    Gemini's own calls keep their real signature; the caller's list is not changed.
+    """
+    if not any(m.get("tool_calls") for m in messages):
+        return messages
+    out = copy.deepcopy(messages)
+    for m in out:
+        for call in m.get("tool_calls") or []:
+            google = call.setdefault("extra_content", {}).setdefault("google", {})
+            google.setdefault("thought_signature", GEMINI_FOREIGN_CALL_SIGNATURE)
+    return out
+
 
 # (url, headers, body, timeout) -> (status, headers, body)
 Transport = Callable[[str, dict[str, str], bytes, float], tuple[int, dict[str, str], bytes]]
@@ -100,6 +122,8 @@ class OpenAICompatClient:
         max_tokens: int = 900,
     ) -> ChatResult:
         p = self.provider
+        if p.name == "gemini":
+            messages = sign_foreign_tool_calls(messages)
         payload: dict[str, Any] = {
             "model": p.model,
             "messages": messages,

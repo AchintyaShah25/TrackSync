@@ -469,7 +469,8 @@ async def race_strategy(ctx: StatsContext, season: int | None = None, race=None,
         if ev.season < PITS_FIRST_SEASON:
             raise StatsError(
                 f"pit stops are not recorded for the {_race_label(ev)} (our data has them "
-                f"from {PITS_FIRST_SEASON})"
+                f"from {PITS_FIRST_SEASON}); say so, and do not count stops from article text, "
+                "which mentions only some of them"
             )
         raise StatsError(f"no stint data for the {_race_label(ev)}")
     known = any(r.compound for r in rows)
@@ -668,7 +669,7 @@ async def next_race(ctx: StatsContext):
             {"now": now},
         )
     ).all()
-    return {
+    out: dict[str, Any] = {
         r.which: {
             "race": f"{r.season} {r.name}",
             "round": r.round,
@@ -677,6 +678,15 @@ async def next_race(ctx: StatsContext):
         }
         for r in rows
     }
+    if "next" not in out:
+        # Between seasons there is nothing ahead; without this the model reported the last
+        # race (already run) as the next one (found by the 2026-12-20 eval).
+        out["next"] = None
+        out["note"] = (
+            "no upcoming race in our schedule (the season is over or next season's calendar "
+            "is not loaded yet); say so, and do not present the last race as the next one"
+        )
+    return out
 
 
 Query = Callable[..., Awaitable[dict]]

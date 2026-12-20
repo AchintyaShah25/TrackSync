@@ -50,7 +50,7 @@ flowchart LR
 
 ### Key design decisions
 
-There are 46 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
+There are 49 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
 the project most:
 
 - **Session data from OpenF1, not paid live timing** ([0004](docs/decisions/0004-session-data-from-openf1.md)).

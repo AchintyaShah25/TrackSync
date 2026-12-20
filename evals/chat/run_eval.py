@@ -9,6 +9,11 @@ Three measurements on evals/chat/golden.jsonl:
 3. Answer correctness (all): does the answer contain every expected key fact (any of the
    listed alternatives, case-insensitive)? Simple and deterministic; no LLM judge.
 
+Questions tagged `"era": "2008-2022"` (decision 0045 seasons) are also scored on their own,
+including the honest "not recorded" answers for data those seasons lack. They need these
+races in the local database, then a `--rag` refresh for the season articles:
+  make etl ARGS="--season 2008 --event 18"   (likewise 2010/19, 2011/7, 2012/20)
+
 Usage (from the repo root; reads DATABASE_URL, GROQ_API_KEY, GEMINI_API_KEY):
   uv run --package tracksync-api python evals/chat/run_eval.py --check      # golden sanity
   uv run --package tracksync-api python evals/chat/run_eval.py              # retrieval only
@@ -115,6 +120,7 @@ async def run(args) -> int:
 
         # 1. Retrieval
         retrieval = {}
+        unembedded_queries = 0  # Gemini's daily quota gone: that search was full-text only
         embedded = await conn.scalar(
             text("select count(*) from rag_chunks where embedding is not null")
         )
@@ -122,6 +128,7 @@ async def run(args) -> int:
             if g["category"] == "stats":
                 continue
             vec = await embed_query(g["question"], settings.gemini_api_key)
+            unembedded_queries += vec is None
             src = g["expect_source"].get("source")
             # By default search as the agent does: rules questions filter to FIA documents
             # (the system prompt tells it to); --unfiltered measures the harder open search.
@@ -174,14 +181,35 @@ async def run(args) -> int:
     for qid, a in answers.items():
         if "answer" in a and qid in facts:
             a["correct"] = facts_found(a["answer"], facts[qid])
-    return report(golden, retrieval, answers, embedded or 0, args)
+    mode = "hybrid (vector + full-text)" if embedded else "full-text only"
+    if retrieval and unembedded_queries == len(retrieval):
+        mode = "full-text only (query embeddings unavailable: Gemini daily quota used up)"
+    elif unembedded_queries:
+        mode += f"; {unembedded_queries} of {len(retrieval)} queries full-text only (quota)"
+    return report(golden, retrieval, answers, embedded or 0, args, mode)
 
 
 def rate(values: list[bool]) -> float | None:
     return round(sum(values) / len(values), 3) if values else None
 
 
-def report(golden, retrieval, answers, embedded: int, args) -> int:
+def _era_scores(golden, retrieval, answers, era: str) -> dict:
+    """Retrieval hit@5, correctness and stats-tool use for the questions of one era."""
+    ids = [g["id"] for g in golden if g.get("era") == era]
+    stats_ids = {g["id"] for g in golden if g.get("era") == era and g["category"] == "stats"}
+    return {
+        "questions": len(ids),
+        "retrieval_hit_at_5": rate([retrieval[i] for i in ids if i in retrieval]),
+        "answer_correctness": rate(
+            [answers[i]["correct"] for i in ids if "correct" in answers.get(i, {})]
+        ),
+        "stats_tool_compliance": rate(
+            [answers[i]["used_stats"] for i in stats_ids if "used_stats" in answers.get(i, {})]
+        ),
+    }
+
+
+def report(golden, retrieval, answers, embedded: int, args, mode: str) -> int:
     by_cat: dict[str, list[bool]] = defaultdict(list)
     for g in golden:
         a = answers.get(g["id"])
@@ -195,7 +223,7 @@ def report(golden, retrieval, answers, embedded: int, args) -> int:
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "questions": len(golden),
         "embedded_chunks": embedded,
-        "retrieval_mode": "hybrid (vector + full-text)" if embedded else "full-text only",
+        "retrieval_mode": mode,
         "retrieval_hit_at_5": rate(list(retrieval.values())),
         "retrieval_by_category": {
             cat: rate(
@@ -212,6 +240,7 @@ def report(golden, retrieval, answers, embedded: int, args) -> int:
         "answer_correctness": rate([v for vals in by_cat.values() for v in vals]),
         "answer_correctness_by_category": {c: rate(v) for c, v in sorted(by_cat.items())},
         "stats_tool_compliance": compliance,
+        "older_seasons": _era_scores(golden, retrieval, answers, "2008-2022"),
         "retrieval_misses": sorted(i for i, ok in retrieval.items() if not ok),
         "wrong_answers": sorted(i for i, a in answers.items() if a.get("correct") is False),
         "answers": answers,
@@ -247,6 +276,14 @@ def write_markdown(r: dict) -> None:
     ]
     for cat, v in r["answer_correctness_by_category"].items():
         lines.append(f"| … {cat} | {pct(v)} | |")
+    old = r.get("older_seasons") or {}
+    if old.get("questions"):
+        lines += [
+            f"| Seasons 2008-2022 ({old['questions']} questions): retrieval hit@5 | "
+            f"{pct(old['retrieval_hit_at_5'])} | |",
+            f"| … stats answers that used `query_stats` | {pct(old['stats_tool_compliance'])} | |",
+            f"| … answer correctness | {pct(old['answer_correctness'])} | |",
+        ]
     lines += [
         "",
         f"Retrieval misses: {', '.join(r['retrieval_misses']) or 'none'}.  ",

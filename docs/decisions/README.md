@@ -53,3 +53,4 @@ write a new record that supersedes the old one.
 | 0046 | Per-race data availability, hidden tabs, and a Laps tab on a compact lap-chart endpoint | Accepted | 2026-12-18 |
 | 0047 | Builds retry rate-limited API calls; only 2023+ season pages are pre-built | Accepted | 2026-12-18 |
 | 0048 | Render rebuilds the API on every push to main (no build filter) | Accepted | 2026-12-18 |
+| 0049 | Tool calls survive a mid-answer fallback between providers (Gemini signatures, nullable season) | Accepted | 2026-12-20 |

@@ -47,7 +47,12 @@ TOOLS: list[dict[str, Any]] = [
                         "enum": ["fia", "wikipedia", "summary"],
                         "description": "Optional: fia for rules, wikipedia for history.",
                     },
-                    "season": {"type": "integer", "description": "Optional season filter."},
+                    # Nullable: some models send null for an unused optional field, and
+                    # Groq rejects the call if the schema forbids it (decision 0049).
+                    "season": {
+                        "type": ["integer", "null"],
+                        "description": "Optional season filter.",
+                    },
                 },
                 "required": ["query"],
             },
@@ -89,7 +94,7 @@ TOOLS: list[dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "season": {"type": "integer"},
+                    "season": {"type": ["integer", "null"]},
                     "race": {"type": "string"},
                     "driver": {"type": "string"},
                     "strategies": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
