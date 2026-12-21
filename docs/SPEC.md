@@ -81,7 +81,7 @@ main cost, so downsample and measure (`make db-size`) after each backfill.
 ## 4. API surface (v1)
 
 Public: `GET /health`, `/seasons`, `/seasons/{y}/events`, `/events/{id}`,
-`/events/{id}/results`, `/events/{id}/laps`, `/events/{id}/lapchart`, `/events/{id}/stints`,
+`/events/{id}/results`, `/events/{id}/laps`, `/events/{id}/lapchart`, `/events/{id}/replay`, `/events/{id}/stints`,
 `/events/{id}/traces?drivers=VER,NOR`, `/standings/{y}`, `/seasons/{y}/teammates`, `/circuits/{id}`,
 `POST /strategy/simulate`.
 
@@ -204,7 +204,9 @@ Free-tier limits change often; re-check provider pricing pages before each miles
   Milestone 1, arcade physics, keyboard + touch controls, ghost of the real pole lap
 - Race-week time-trial leaderboard with server-side lap validation (checkpoints,
   plausible segment times, rate limits), freezing when the race ends, hall of fame
-- Race replay animation on the track map
+- [x] Race replay animation on the track map (decision 0052): a Replay tab for 2023+ races;
+  cars placed from lap times along the race's fastest lap, timing tower, safety-car badge.
+  Built 2026-12-21
 - [x] Backfill seasons 2008-2022 from Jolpica, first v2 item after Milestone 4 (decisions
   0039, 0045, 0046): results, standings, lap times and pit stops (2011+); no telemetry,
   track map or tyre compounds for those seasons. Laps tab with a position chart and a

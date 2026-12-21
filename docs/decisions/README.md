@@ -56,3 +56,4 @@ write a new record that supersedes the old one.
 | 0049 | Tool calls survive a mid-answer fallback between providers (Gemini signatures, nullable season) | Accepted | 2026-12-20 |
 | 0050 | A forced final answer that cannot fail empty; citation shapes; no beginner glossary | Accepted | 2026-12-21 |
 | 0051 | Race pace from the lap chart; teammate head-to-heads per shared round | Accepted | 2026-12-21 |
+| 0052 | Race replay from lap times and the race's fastest lap | Accepted | 2026-12-21 |

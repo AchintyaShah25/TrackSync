@@ -11,7 +11,8 @@ while the free API wakes up. The architecture and tradeoffs are on the site's
 [How it's built](https://tracksync-ruddy.vercel.app/how-its-built) page.
 
 TrackSync covers every race from 2023 to the present in full: results and standings, lap
-telemetry comparisons, tyre strategy timelines and speed-colored track maps. Seasons 2008 to
+telemetry comparisons, tyre strategy timelines, speed-colored track maps and an animated race
+replay. Seasons 2008 to
 2022 have results, standings, lap-by-lap position charts and pit stops (from 2011). Every season also has
 race pace box plots and teammate head-to-heads. It has a forecaster that
 replays a past race 500 times with the pit strategy you choose, and a chat assistant that
@@ -51,7 +52,7 @@ flowchart LR
 
 ### Key design decisions
 
-There are 51 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
+There are 52 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
 the project most:
 
 - **Session data from OpenF1, not paid live timing** ([0004](docs/decisions/0004-session-data-from-openf1.md)).
@@ -87,7 +88,7 @@ the project most:
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
 | Database size | 136 MB of the 500 MB free tier (2008-2026) | 2026-12-20 |
-| Automated tests | 218 Python, 50 unit, 110 browser (axe checks included) | 2026-12-21 |
+| Automated tests | 221 Python, 57 unit, 122 browser (axe checks included) | 2026-12-21 |
 
 **Strategy forecaster.** A leave-one-race-out backtest (full results in
 [evals/racemodel/results.md](evals/racemodel/results.md)): settings were tuned on 22 dry
