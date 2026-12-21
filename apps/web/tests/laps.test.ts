@@ -19,6 +19,7 @@ const ALL: Availability = {
   pit_stops: true,
   traces: true,
   forecast: true,
+  replay: true,
 };
 
 function event(season: number, availability: Partial<Availability>, has_data = true): EventDetail {
@@ -47,18 +48,27 @@ function event(season: number, availability: Partial<Availability>, has_data = t
 describe("race tabs follow data availability (decision 0046)", () => {
   // Why: a 2024 race has everything; hiding any tab there would lose a feature.
   it("shows every tab for a fully loaded race", () => {
-    expect(visibleTabs(event(2024, {}))).toEqual(["", "laps", "telemetry", "strategy", "forecast", "track"]);
+    expect(visibleTabs(event(2024, {}))).toEqual(["", "laps", "telemetry", "strategy", "forecast", "track", "replay"]);
+  });
+
+  // Why: snapshots recorded before decision 0052 have no replay flag; a race trace and race
+  // laps still mean the race can be replayed, and no race trace means no Replay tab.
+  it("infers the replay flag for older snapshots", () => {
+    const { replay: _, ...old } = ALL;
+    const withTrace = { ...event(2024, {}), availability: old as Availability, trace_sessions: ["Q", "R"] };
+    expect(hasView(withTrace, "replay")).toBe(true);
+    expect(hasView({ ...withTrace, trace_sessions: ["Q"] }, "replay")).toBe(false);
   });
 
   // Why: 2011-2022 races have laps and pit-stop stints but no telemetry, compounds or model.
   it("shows results, laps and strategy for a 2012 race", () => {
-    const e = event(2012, { compounds: false, traces: false, forecast: false });
+    const e = event(2012, { compounds: false, traces: false, forecast: false, replay: false });
     expect(visibleTabs(e)).toEqual(["", "laps", "strategy"]);
   });
 
   // Why: before 2011 there are no pit stops, so the strategy tab would be empty.
   it("shows results and laps only for a 2009 race", () => {
-    const e = event(2009, { stints: false, pit_stops: false, compounds: false, traces: false, forecast: false });
+    const e = event(2009, { stints: false, pit_stops: false, compounds: false, traces: false, forecast: false, replay: false });
     expect(visibleTabs(e)).toEqual(["", "laps"]);
     expect(hasView(e, "strategy")).toBe(false);
   });
@@ -66,7 +76,7 @@ describe("race tabs follow data availability (decision 0046)", () => {
   // Why: an upcoming 2026 race keeps its tabs so visitors see what will appear after the weekend.
   it("keeps every tab for an upcoming race", () => {
     const none = { laps: false, positions: false, stints: false, compounds: false, pit_stops: false, traces: false, forecast: false };
-    expect(visibleTabs(event(2026, none, false))).toHaveLength(6);
+    expect(visibleTabs(event(2026, none, false))).toHaveLength(7);
   });
 
   // Why: an old race's empty view must say the data was never recorded, not promise a weekly update.
@@ -74,6 +84,7 @@ describe("race tabs follow data availability (decision 0046)", () => {
     expect(unavailableReason(event(2010, {}), "telemetry").body).toMatch(/from 2023/);
     expect(unavailableReason(event(2009, {}), "strategy").body).toMatch(/from 2011/);
     expect(unavailableReason(event(2025, {}), "telemetry").body).toMatch(/weekly/);
+    expect(unavailableReason(event(2012, {}), "replay").title).toBe("Replays start in 2023");
   });
 });
 

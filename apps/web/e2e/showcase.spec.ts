@@ -145,6 +145,44 @@ for (const scheme of ["light", "dark"] as const) {
       expect(errors).toEqual([]);
     });
 
+    // Why: the replay (decision 0052) must draw every car from build-time data, play, pause
+    // and scrub, keep the timing tower in step, and make the moment shareable.
+    test(`replay plays, pauses and scrubs (${scheme})`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto("/races/2024/16/replay");
+      const map = page.locator("svg[aria-label^='Race replay map']");
+      await expect(map).toBeVisible();
+      expect(await map.locator("[data-car]").count()).toBeGreaterThanOrEqual(19);
+      const readout = page.getByTestId("replay-lap");
+      await expect(readout).toHaveText("Lap 1 / 53");
+      const rows = page.getByRole("table", { name: "Running order" }).locator("tbody tr");
+      expect(await rows.count()).toBeGreaterThanOrEqual(19);
+      await page.getByRole("radio", { name: "60×" }).click();
+      await expect(page).toHaveURL(/speed=60/);
+      await page.getByRole("button", { name: "Play" }).click();
+      await expect(readout).toHaveText(/Lap ([2-9]|\d\d) \/ 53/, { timeout: 15_000 });
+      await page.getByRole("button", { name: "Pause" }).click();
+      await page.getByRole("slider").fill("9");
+      await expect(readout).toHaveText("Lap 10 / 53");
+      await expect(page).toHaveURL(/lap=10/);
+      await expect(rows.first()).toContainText("Leader");
+      await noHorizontalOverflow(page);
+      await shot(page, "replay", scheme);
+      expect(errors).toEqual([]);
+    });
+
+    // Why: the wet 2024 São Paulo race had a VSC (laps 27-28) and a safety car with a red
+    // flag (laps 30-43); the badge must follow the leader's lap (decision 0052).
+    test(`replay shows safety-car periods (${scheme})`, async ({ page }) => {
+      await page.goto("/races/2024/21/replay?lap=35");
+      await expect(page.getByTestId("replay-lap")).toHaveText("Lap 35 / 69");
+      await expect(page.getByText("Safety car", { exact: true })).toBeVisible();
+      await page.getByRole("slider").fill("26.5");
+      await expect(page.getByText("Virtual safety car", { exact: true })).toBeVisible();
+      await page.getByRole("slider").fill("50");
+      await expect(page.getByText(/^(Virtual s|S)afety car$/)).toHaveCount(0);
+    });
+
     // Why: tabs follow each race's data (decision 0046): a 2008 race has no telemetry,
     // strategy, forecast or map, while a 2024 race keeps all six views.
     test(`race tabs follow the data each season has (${scheme})`, async ({ page }) => {
@@ -152,9 +190,11 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/races/2008/18");
       await expect(tabs).toHaveText(["Results", "Laps"]);
       await page.goto("/races/2024/16");
-      await expect(tabs).toHaveText(["Results", "Laps", "Telemetry", "Strategy", "Forecast", "Track map"]);
+      await expect(tabs).toHaveText(["Results", "Laps", "Telemetry", "Strategy", "Forecast", "Track map", "Replay"]);
       await page.goto("/races/2008/18/telemetry");
       await expect(page.getByText("Not recorded for this season")).toBeVisible();
+      await page.goto("/races/2008/18/replay");
+      await expect(page.getByText("Replays start in 2023")).toBeVisible();
       await page.goto("/seasons/2008");
       await expect(page.getByText(/Telemetry, tyre compounds and track maps start in 2023/)).toBeVisible();
     });

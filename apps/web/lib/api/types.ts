@@ -51,6 +51,7 @@ export interface Availability {
   pit_stops: boolean;
   traces: boolean;
   forecast: boolean;
+  replay?: boolean; // race laps + a recorded race lap (decision 0052); missing in old snapshots
 }
 
 export interface EventDetail extends EventSummary {
@@ -76,6 +77,28 @@ export interface LapChartResponse {
   total_laps: number;
   drivers: DriverRef[];
   series: LapChartSeries[];
+}
+
+export interface ReplayLine {
+  driver: DriverRef;
+  lap: number;
+  lap_time_ms: number;
+  x: number[];
+  y: number[];
+  t: number[]; // share of the lap time elapsed at each point, 0 -> 1
+}
+
+export interface ReplayPeriod {
+  kind: "SC" | "VSC";
+  start_lap: number;
+  end_lap: number;
+}
+
+export interface ReplayResponse {
+  event_id: number;
+  total_laps: number;
+  reference: ReplayLine;
+  periods: ReplayPeriod[];
 }
 
 export interface ResultRow {

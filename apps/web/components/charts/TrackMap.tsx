@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import type { Circuit, Trace } from "@/lib/api/types";
 import { SPEED_LEGEND_STOPS, speedColor, speedDomain } from "@/lib/charts/speedScale";
+import { trackFrame } from "@/lib/charts/trackFrame";
 import { formatLapTime } from "@/lib/format";
 
 // Hand-rolled SVG (decision 0011): per-segment colors are awkward in Recharts.
@@ -15,16 +16,11 @@ export function TrackMap({ trace, circuit }: { trace: Trace; circuit: Circuit | 
   const { x, y, speed, d } = trace.points;
   const [vmin, vmax] = useMemo(() => speedDomain(speed), [speed]);
 
-  const box = useMemo(() => {
-    const xs = [...x, ...(circuit?.outline?.x ?? [])];
-    const ys = [...y, ...(circuit?.outline?.y ?? [])];
-    const minX = Math.min(...xs), maxX = Math.max(...xs);
-    const minY = Math.min(...ys), maxY = Math.max(...ys);
-    return { minX: minX - PAD, minY: minY - PAD, w: maxX - minX + 2 * PAD, h: maxY - minY + 2 * PAD, flip: minY + maxY };
-  }, [x, y, circuit]);
-
-  // SVG y grows downward; mirror within the data range so padding stays on both sides.
-  const fy = (v: number) => box.flip - v;
+  const box = useMemo(
+    () => trackFrame([...x, ...(circuit?.outline?.x ?? [])], [...y, ...(circuit?.outline?.y ?? [])], PAD),
+    [x, y, circuit],
+  );
+  const fy = box.fy;
 
   const segments = useMemo(
     () =>

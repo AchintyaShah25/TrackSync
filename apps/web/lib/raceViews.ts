@@ -8,7 +8,7 @@ export const DETAILED_FIRST_SEASON = 2023;
 /** Jolpica has pit stops from this season. */
 export const PITS_FIRST_SEASON = 2011;
 
-export type RaceView = "" | "laps" | "telemetry" | "strategy" | "forecast" | "track";
+export type RaceView = "" | "laps" | "telemetry" | "strategy" | "forecast" | "track" | "replay";
 
 export const RACE_TABS: { view: RaceView; label: string }[] = [
   { view: "", label: "Results" },
@@ -17,11 +17,14 @@ export const RACE_TABS: { view: RaceView; label: string }[] = [
   { view: "strategy", label: "Strategy" },
   { view: "forecast", label: "Forecast" },
   { view: "track", label: "Track map" },
+  { view: "replay", label: "Replay" },
 ];
 
 /** The API's flags, or a best guess from older fields (snapshots recorded before 0046). */
 export function availabilityOf(event: EventDetail): Availability {
-  if (event.availability) return event.availability;
+  // Snapshots recorded before decision 0052 have no replay flag: a race trace means a replay.
+  const replay = (event.total_laps != null && event.trace_sessions.includes("R")) || false;
+  if (event.availability) return { ...event.availability, replay: event.availability.replay ?? replay };
   const laps = event.total_laps != null;
   const detailed = event.season >= DETAILED_FIRST_SEASON;
   return {
@@ -32,6 +35,7 @@ export function availabilityOf(event: EventDetail): Availability {
     pit_stops: laps && event.season >= PITS_FIRST_SEASON,
     traces: event.trace_sessions.length > 0,
     forecast: laps && detailed,
+    replay,
   };
 }
 
@@ -41,11 +45,12 @@ const NEEDS: Record<Exclude<RaceView, "">, keyof Availability> = {
   track: "traces",
   strategy: "stints",
   forecast: "forecast",
+  replay: "replay",
 };
 
 /** Can this race fill the view? Results always show (they explain their own gaps). */
 export function hasView(event: EventDetail, view: RaceView): boolean {
-  return view === "" || availabilityOf(event)[NEEDS[view]];
+  return view === "" || Boolean(availabilityOf(event)[NEEDS[view]]);
 }
 
 /**
@@ -80,6 +85,11 @@ export function unavailableReason(event: EventDetail, view: Exclude<RaceView, ""
         };
       case "laps":
         return { title: "No lap data", body: "Lap times for this race aren't available." };
+      case "replay":
+        return {
+          title: "Replays start in 2023",
+          body: `A replay needs a recorded lap of the circuit from the race itself, which we have from ${DETAILED_FIRST_SEASON} on. For ${event.season}, the lap-by-lap chart shows how the race unfolded.`,
+        };
     }
   }
   switch (view) {
@@ -96,5 +106,7 @@ export function unavailableReason(event: EventDetail, view: Exclude<RaceView, ""
       };
     case "laps":
       return { title: "No lap data yet", body: "Lap times arrive with the weekly update after the race." };
+    case "replay":
+      return { title: "No replay yet", body: "The replay appears after the weekly data update." };
   }
 }

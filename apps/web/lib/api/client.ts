@@ -131,6 +131,7 @@ export const paths = {
   results: (id: number, session = "R") => `/events/${id}/results?session=${session}`,
   stints: (id: number, session = "R") => `/events/${id}/stints?session=${session}`,
   lapchart: (id: number, session = "R") => `/events/${id}/lapchart?session=${session}`,
+  replay: (id: number) => `/events/${id}/replay`,
   traces: (id: number, drivers: string[], session = "Q") =>
     `/events/${id}/traces?session=${session}&drivers=${drivers.map(encodeURIComponent).join(",")}`,
   standings: (year: number) => `/standings/${year}`,

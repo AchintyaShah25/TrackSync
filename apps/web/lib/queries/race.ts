@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { apiGet, paths } from "../api/client";
-import type { LapChartResponse, StrategyResponse, TracesResponse } from "../api/types";
+import type { LapChartResponse, ReplayResponse, StrategyResponse, TracesResponse } from "../api/types";
 
 export function useTraces(
   eventId: number,
@@ -38,5 +38,13 @@ export function useStrategy(eventId: number, session: string, initial?: Strategy
     queryFn: ({ signal }) => apiGet<StrategyResponse>(paths.stints(eventId, session), { signal }),
     initialData: initial && initial.session === session ? initial : undefined,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useReplay(eventId: number, initial?: ReplayResponse) {
+  return useQuery({
+    queryKey: ["replay", eventId],
+    queryFn: ({ signal }) => apiGet<ReplayResponse>(paths.replay(eventId), { signal }),
+    initialData: initial ?? undefined,
   });
 }
