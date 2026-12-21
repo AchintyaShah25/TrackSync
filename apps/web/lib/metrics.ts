@@ -8,8 +8,8 @@ export const decisionUrl = (file: string) => `${REPO_URL}/blob/main/docs/decisio
 export const METRICS = {
   tests: {
     asOf: "2026-12-21",
-    python: 214, // pytest: api, etl, racemodel
-    webUnit: 45, // vitest
+    python: 218, // pytest: api, etl, racemodel
+    webUnit: 50, // vitest
     e2e: 110, // Playwright: desktop + mobile, light + dark, including axe checks
   },
   chat: {
@@ -44,5 +44,5 @@ export const METRICS = {
     bestPractices: 100,
     seo: 100,
   },
-  decisions: 50,
+  decisions: 51,
 } as const;

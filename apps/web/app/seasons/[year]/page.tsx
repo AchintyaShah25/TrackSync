@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { StandingsTables } from "@/components/race/StandingsTables";
+import { TeammateBattles } from "@/components/race/TeammateBattles";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { SectionTitle } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
 import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
-import type { EventSummary, StandingsResponse } from "@/lib/api/types";
+import type { EventSummary, StandingsResponse, TeammatesResponse } from "@/lib/api/types";
 import { FIRST_SEASON, loadSeasons } from "@/lib/seasons";
 import { DETAILED_FIRST_SEASON, PITS_FIRST_SEASON } from "@/lib/raceViews";
 
@@ -32,9 +35,10 @@ export default async function SeasonPage({ params }: PageProps<"/seasons/[year]"
   // list: when /seasons can't be read it falls back to 2023-2026, and a brief refusal then
   // became a 404 for 2008 that Vercel cached for a day (decision 0047). A failed request
   // throws instead, which shows the error page and is not cached.
-  const [events, standings, listed] = await Promise.all([
+  const [events, standings, teammates, listed] = await Promise.all([
     serverGetOrNull<EventSummary[]>(paths.events(year)),
     serverGetOrNull<StandingsResponse>(paths.standings(year)),
+    serverGetOrNull<TeammatesResponse>(paths.teammates(year)),
     loadSeasons(),
   ]);
   if (!events) notFound();
@@ -112,6 +116,16 @@ export default async function SeasonPage({ params }: PageProps<"/seasons/[year]"
           <p className="text-sm text-muted">Standings are not available for this season yet.</p>
         )}
       </section>
+
+      {teammates && teammates.teams.length > 0 && (
+        <section aria-labelledby="teammates" className="flex flex-col gap-3">
+          <SectionTitle id="teammates">Teammate battles</SectionTitle>
+          {/* The picker reads the query string, which needs a Suspense boundary on a static page. */}
+          <Suspense fallback={<Skeleton className="h-[320px]" label="Loading teammate battles" />}>
+            <TeammateBattles data={teammates} />
+          </Suspense>
+        </section>
+      )}
     </div>
   );
 }

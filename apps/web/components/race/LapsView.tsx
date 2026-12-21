@@ -1,10 +1,13 @@
 "use client";
 
+import { useMemo } from "react";
+
 import { SaveButton } from "@/components/auth/SaveButton";
 import { LapTimeChart } from "@/components/charts/LapTimeChart";
+import { PaceChart } from "@/components/charts/PaceChart";
 import { PositionChart } from "@/components/charts/PositionChart";
 import type { EventDetail, LapChartResponse } from "@/lib/api/types";
-import { defaultLapDrivers, OUTLIER_FACTOR } from "@/lib/charts/laps";
+import { defaultLapDrivers, MIN_PACE_LAPS, OUTLIER_FACTOR, paceRows } from "@/lib/charts/laps";
 import { PITS_FIRST_SEASON } from "@/lib/raceViews";
 import { useLapChart } from "@/lib/queries/race";
 import { parseChoice, parseDriverCodes } from "@/lib/urlState";
@@ -36,6 +39,7 @@ export function LapsView({
   const codes = urlCodes.length ? urlCodes : fallback;
   const chosen = data ? codes.map((c) => data.drivers.find((d) => d.code === c)).filter((d) => d != null) : [];
   const noPits = event.season < PITS_FIRST_SEASON;
+  const hasPace = useMemo(() => (data ? paceRows(data).rows.length > 0 : false), [data]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -93,6 +97,22 @@ export function LapsView({
                       (OUTLIER_FACTOR - 1) * 100,
                     )}% slower than the driver's median (lap 1, safety cars, incidents).`
                   : "Every timed lap, including pit stops and safety car periods."}
+              </p>
+            </section>
+            <section aria-labelledby="pace-heading" className="flex flex-col gap-3">
+              <h2 id="pace-heading" className="text-sm font-medium">
+                Race pace
+              </h2>
+              {hasPace ? (
+                <PaceChart data={query.data} highlighted={codes} />
+              ) : (
+                <EmptyState title="Not enough clean laps">
+                  No driver has {MIN_PACE_LAPS} or more clean laps in this race.
+                </EmptyState>
+              )}
+              <p className="text-xs text-subtle">
+                Fastest median first. The box spans the middle half of each driver&apos;s clean laps, the line runs
+                from the 10th to the 90th percentile, and the tick marks the median.
               </p>
             </section>
           </>

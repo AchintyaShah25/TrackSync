@@ -134,6 +134,7 @@ export const paths = {
   traces: (id: number, drivers: string[], session = "Q") =>
     `/events/${id}/traces?session=${session}&drivers=${drivers.map(encodeURIComponent).join(",")}`,
   standings: (year: number) => `/standings/${year}`,
+  teammates: (year: number) => `/seasons/${year}/teammates`,
   circuit: (id: string) => `/circuits/${encodeURIComponent(id)}`,
   simulate: () => "/strategy/simulate",
   chat: () => "/chat",

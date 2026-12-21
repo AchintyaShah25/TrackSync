@@ -59,6 +59,14 @@ describe("urlState", () => {
     expect(parseChoice("FP1", ["Q", "R"] as const, "Q")).toBe("Q");
   });
 
+  // Why: lowercase choices (the Laps tab's ?laps=all, the teammate ?h2h=points) were never
+  // matched because the value was upper-cased first; the "All laps" toggle did nothing.
+  it("matches lowercase choices in their own spelling", () => {
+    expect(parseChoice("all", ["clean", "all"] as const, "clean")).toBe("all");
+    expect(parseChoice("ALL", ["clean", "all"] as const, "clean")).toBe("all");
+    expect(parseChoice("dirty", ["clean", "all"] as const, "clean")).toBe("clean");
+  });
+
   // Why: control changes rewrite the query string; untouched keys must survive.
   it("updates query strings, keeping other keys and dropping empty ones", () => {
     expect(withParams("session=Q&x=1", { drivers: ["VER", "NOR"] })).toBe(

@@ -14,13 +14,18 @@ export function parseDriverCodes(value: string | string[] | undefined, max = 2):
   return [...new Set(codes)].slice(0, max);
 }
 
+/**
+ * One of `allowed`, matched case-insensitively and returned in its own spelling ("r" → "R",
+ * "ALL" → "all"); anything else gives `fallback`. It used to upper-case the value and compare
+ * exactly, so lowercase choices such as the Laps tab's "all" could never be picked.
+ */
 export function parseChoice<T extends string>(
   value: string | string[] | undefined,
   allowed: readonly T[],
   fallback: T,
 ): T {
   const v = first(value)?.toUpperCase();
-  return (allowed as readonly string[]).includes(v ?? "") ? (v as T) : fallback;
+  return allowed.find((a) => a.toUpperCase() === v) ?? fallback;
 }
 
 /** Returns a new query string with `updates` applied (undefined/empty removes a key). */

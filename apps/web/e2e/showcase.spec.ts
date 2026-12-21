@@ -132,8 +132,14 @@ for (const scheme of ["light", "dark"] as const) {
       const times = page.locator("figure[aria-label^='Lap times']");
       await expect(times.locator(".recharts-line")).toHaveCount(3); // HAM, MAS, GLO preset
       await expect(page.getByText("Pit stops aren't recorded before 2011.")).toBeVisible();
+      // Race pace (decision 0051): one box per driver with enough clean laps, fastest first.
+      const pace = page.locator("figure[aria-label^='Race pace on clean laps']");
+      await expect(pace).toBeVisible();
+      expect(await pace.locator(".recharts-bar-rectangle").count()).toBeGreaterThanOrEqual(15);
       await page.getByRole("radio", { name: "All laps" }).click();
       await expect(page).toHaveURL(/laps=all/);
+      // The toggle must change the chart, not just the URL (parseChoice bug, decision 0051).
+      await expect(page.getByText("Every timed lap, including pit stops")).toBeVisible();
       await noHorizontalOverflow(page);
       await shot(page, "laps", scheme);
       expect(errors).toEqual([]);
@@ -163,6 +169,15 @@ for (const scheme of ["light", "dark"] as const) {
       await shot(page, "results", scheme);
       await page.goto("/seasons/2024");
       await expect(page.getByRole("heading", { name: "Drivers" })).toBeVisible();
+      // Teammate battles (decision 0051): one split bar per pair, switchable to points.
+      await expect(page.getByRole("heading", { name: "Teammate battles" })).toBeVisible();
+      const h2h = page.locator("figure[aria-label^='Teammate head-to-head']");
+      await expect(h2h).toHaveAttribute("aria-label", /in qualifying, 2024\. McLaren: Lando Norris \d+, Oscar Piastri \d+/);
+      expect(await h2h.locator(".recharts-bar-rectangle").count()).toBeGreaterThanOrEqual(20); // 2 per pair
+      await expect(page.getByText(/Fewer than 3 rounds together: .*BEA/)).toBeVisible();
+      await page.getByRole("radio", { name: "Points" }).click();
+      await expect(page).toHaveURL(/h2h=points/);
+      await expect(h2h).toHaveAttribute("aria-label", /in points, 2024/);
       await noHorizontalOverflow(page);
       await shot(page, "season", scheme);
       expect(errors).toEqual([]);

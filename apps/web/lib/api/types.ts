@@ -128,6 +128,32 @@ export interface TracesResponse {
   traces: Trace[];
 }
 
+export interface HeadToHeadCount {
+  a: number;
+  b: number;
+}
+
+export interface TeammatePair {
+  a: DriverRef; // more points in their shared rounds
+  b: DriverRef;
+  shared_rounds: number;
+  qualifying: HeadToHeadCount;
+  races: HeadToHeadCount;
+  points: HeadToHeadCount; // race + sprint points in the shared rounds
+}
+
+export interface TeamTeammates {
+  team_id: string;
+  team_name: string;
+  color_hex: string | null;
+  pairs: TeammatePair[];
+}
+
+export interface TeammatesResponse {
+  season: number;
+  teams: TeamTeammates[]; // constructor standings order
+}
+
 export interface DriverStanding {
   position: number | null;
   driver: DriverRef;

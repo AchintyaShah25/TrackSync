@@ -96,3 +96,76 @@ export function ordinal(n: number): string {
   const v = n % 100;
   return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
 }
+
+/** Clean laps a driver needs to get a row in the race pace chart. */
+export const MIN_PACE_LAPS = 5;
+
+export interface PaceRow {
+  driver: DriverRef;
+  laps: number;
+  p10: number; // seconds
+  q1: number;
+  median: number;
+  q3: number;
+  p90: number;
+}
+
+/** Linear-interpolated quantile of sorted values (the usual "type 7"). */
+export function quantile(sorted: number[], q: number): number {
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+
+/**
+ * Race pace per driver from clean laps only (the same in-, out- and slow-lap cut as the
+ * lap-time chart; decision 0051), fastest median first. Drivers with too few clean laps are
+ * returned separately so the chart can name them.
+ */
+export function paceRows(data: LapChartResponse): { rows: PaceRow[]; excluded: DriverRef[] } {
+  const byId = new Map<string, DriverRef>(data.drivers.map((d) => [d.id, d]));
+  const rows: PaceRow[] = [];
+  const excluded: DriverRef[] = [];
+  for (const s of data.series) {
+    const driver = byId.get(s.driver_id);
+    if (!driver) continue;
+    const hidden = hiddenLaps(s);
+    const times = s.laps
+      .map((lap, i) => (hidden.has(lap) ? null : s.lap_time_ms[i]))
+      .filter((t): t is number => t != null)
+      .map((t) => t / 1000)
+      .sort((a, b) => a - b);
+    if (times.length < MIN_PACE_LAPS) {
+      excluded.push(driver);
+      continue;
+    }
+    rows.push({
+      driver,
+      laps: times.length,
+      p10: quantile(times, 0.1),
+      q1: quantile(times, 0.25),
+      median: quantile(times, 0.5),
+      q3: quantile(times, 0.75),
+      p90: quantile(times, 0.9),
+    });
+  }
+  rows.sort((a, b) => a.median - b.median);
+  return { rows, excluded };
+}
+
+/** "Fastest median pace: VER 1:21.432; NOR +0.215 s; ..." for screen readers. */
+export function describePace(rows: PaceRow[]): string {
+  if (!rows.length) return "Not enough clean laps to compare race pace.";
+  const best = rows[0];
+  const rest = rows.slice(1).map((r) => `${r.driver.code} +${(r.median - best.median).toFixed(3)} s`);
+  return `Race pace on clean laps, by median lap time, for ${rows.length} drivers. Fastest: ${
+    best.driver.full_name
+  } at ${formatSeconds(best.median)}. Then ${rest.join(", ")}.`;
+}
+
+function formatSeconds(s: number): string {
+  const m = Math.floor(s / 60);
+  const sec = (s - m * 60).toFixed(3).padStart(6, "0");
+  return m ? `${m}:${sec}` : sec;
+}
