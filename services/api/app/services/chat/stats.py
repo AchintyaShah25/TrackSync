@@ -18,6 +18,8 @@ from racemodel.events import periods, race_sequence
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from ..common import ahead
+
 MAX_ROWS = 25
 # Seasons before these come from Jolpica (decision 0045): no tyre compounds or track status
 # before 2023, and no pit stops before 2011. Answers must say "not recorded", never "none".
@@ -420,10 +422,9 @@ async def head_to_head(ctx: StatsContext, season: int | None = None, driver_a=No
                 if pair[d.id].position:
                     series[d.code].append((rnd, float(pair[d.id].position)))
         if a.id in pair and b.id in pair:
-            pa, pb = pair[a.id].position, pair[b.id].position
-            if pa or pb:
-                winner = a.code if (pa and (not pb or pa < pb)) else b.code
-                (race_ahead if sess == "R" else quali_ahead)[winner] += 1
+            won = ahead(pair[a.id].position, pair[b.id].position)
+            if won:
+                (race_ahead if sess == "R" else quali_ahead)[a.code if won > 0 else b.code] += 1
     if not any(race_ahead.values()) and not any(quali_ahead.values()):
         raise StatsError(f"{a.full_name} and {b.full_name} did not race each other in {s}")
     refs = [
