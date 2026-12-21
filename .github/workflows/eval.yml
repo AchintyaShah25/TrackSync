@@ -20,7 +20,7 @@ permissions:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # 66 questions at ~20 s each with the pause (decision 0049)
     env:
       DATABASE_URL: ${{ secrets.ETL_DATABASE_URL }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -51,7 +51,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$WITH_AGENT" = "true" ]; then
-            uv run --frozen --package tracksync-api python evals/chat/run_eval.py --agent
+            # 10 s between questions so Groq's per-minute token limit does not push answers
+            # onto fallback models; the score should measure answers (decision 0049).
+            uv run --frozen --package tracksync-api python evals/chat/run_eval.py --agent --pause 10
           else
             uv run --frozen --package tracksync-api python evals/chat/run_eval.py
           fi
