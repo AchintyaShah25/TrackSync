@@ -149,7 +149,8 @@ shipped 2026-11-16; Milestones 1-2 shipped 2026-11-15/16. **v2 in progress:** se
 (done 2026-12-20: seven ETL runs, database 136 MB of 500). To reload or extend old seasons,
 use the ETL workflow's `seasons` input (one run at a time, ~5 h each, newest first,
 `--missing-only` resumes). Old season pages render on demand (only 2023+ are pre-built,
-decision 0047); the daily `--rag` cron is still embedding their knowledge-base chunks.
+decision 0047); the daily `--rag` cron is still embedding their knowledge-base chunks
+(if GitHub skips a day, run the ETL workflow with `rag` ticked).
 Render rebuilds the API on every push to main after CI passes (no build filter, decision
 0048); if a deploy still seems missing, the GitHub deployments list shows what Render
 deployed. Open from M3:

@@ -22,6 +22,10 @@ on:
         description: "Scheduled mode window in days"
         required: false
         default: "8"
+      rag:
+        description: "Knowledge-base embeddings only, like the daily run (ignores the other inputs)"
+        type: boolean
+        default: false
 
 concurrency:
   group: etl
@@ -78,11 +82,13 @@ jobs:
           IN_SEASONS: ${{ inputs.seasons }}
           IN_SINCE: ${{ inputs.since_days || '8' }}
           SCHEDULE: ${{ github.event.schedule }}
+          # Manual stand-in for a daily run GitHub delayed or skipped (decision 0037 follow-up).
+          IN_RAG: ${{ inputs.rag }}
         run: |
           set -euo pipefail
           is_int() { [[ "$1" =~ ^[0-9]+$ ]]; }
           args=()
-          if [ "$SCHEDULE" = "30 9 * * *" ]; then
+          if [ "$SCHEDULE" = "30 9 * * *" ] || [ "$IN_RAG" = "true" ]; then
             args+=(--rag)
           elif [ -n "$IN_SEASONS" ]; then
             # Backfill (decision 0045): skip loaded events, stop before the job timeout.

@@ -40,3 +40,17 @@ Option 3, the owner's choice.
   (full-text fallback, 0027), so nothing breaks if a day is missed.
 - **Revisit** if the repo moves out of `~/Desktop`: the launchd approach (a plist plus a
   `make` target) worked apart from the folder permission.
+
+## Follow-up (2026-12-21): manual `rag` input for skipped daily runs
+- **GitHub skipped the 2026-12-21 daily run.** The 09:30 UTC schedule never started (not
+  even queued or cancelled), while the Monday weekly run started 8.5 hours late. GitHub
+  documents that scheduled runs can be delayed or dropped under load. The day before, the
+  run found the quota already spent, most likely by a local `--rag` that morning, which
+  suggests local and production keys share one Google Cloud project (see Consequences).
+- **The workflow could not make up a missed day:** `--rag` was added only when the daily
+  schedule triggered the run.
+- **Change:** `workflow_dispatch` gets a `rag` checkbox. Ticked, the run does exactly what
+  the daily run does (`tracksync-etl --rag`) and ignores the other inputs. Start it from
+  the Actions tab or with `gh workflow run etl.yml -f rag=true`, after the 08:00 UTC quota
+  reset and not while another ETL run is queued (the `etl` concurrency group keeps only
+  one pending run).
