@@ -1,3 +1,5 @@
+from racemodel.events import periods as race_periods
+from racemodel.events import race_sequence
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -8,6 +10,9 @@ from ..schemas.events import (
     LapChartSeries,
     LapRow,
     LapsPage,
+    ReplayLine,
+    ReplayPeriod,
+    ReplayResponse,
     ResultRow,
     StintRow,
     StrategyResponse,
@@ -75,6 +80,7 @@ async def get_event(conn: AsyncConnection, event_id: int) -> EventDetail | None:
         pit_stops=flags["has_pit_stops"],
         traces=bool(data["trace_sessions"]),
         forecast=flags["has_compounds"] and flags["has_model"],
+        replay=data["total_laps"] is not None and "R" in data["trace_sessions"],
     )
     return EventDetail(**data, drivers=[drivers[d] for d in ordered], availability=availability)
 
@@ -297,3 +303,68 @@ async def get_traces(
         if d.id in by_id
     ]
     return TracesResponse(event_id=event_id, session=session, circuit_id=circuit, traces=traces)
+
+
+def lap_fractions(d: list[float], speed_kmh: list[float]) -> list[float]:
+    """Share of the lap time elapsed at each trace point (decision 0052).
+
+    Time between points is distance over the mean speed of the two (km/h -> m/s), with a
+    floor of 1 m/s so a stationary sample cannot make time jump. Normalized to 0..1.
+    """
+    if len(d) < 2:
+        return [0.0] * len(d)
+    t = [0.0]
+    for i in range(1, len(d)):
+        v = max((speed_kmh[i] + speed_kmh[i - 1]) / 2 / 3.6, 1.0)
+        t.append(t[-1] + max(d[i] - d[i - 1], 0.0) / v)
+    total = t[-1] or 1.0
+    return [round(x / total, 5) for x in t]
+
+
+async def get_replay(conn: AsyncConnection, event_id: int) -> ReplayResponse | None:
+    """The race's fastest lap as a path, plus safety-car periods, for the Replay tab."""
+    ref = (
+        await conn.execute(
+            text(
+                """
+                select driver_id, lap, lap_time_ms, points from fastest_lap_traces
+                where event_id = :id and session = 'R'
+                order by lap_time_ms, driver_id limit 1
+                """
+            ),
+            {"id": event_id},
+        )
+    ).first()
+    total = (
+        await conn.execute(
+            text("select max(lap) from laps where event_id = :id and session = 'R'"),
+            {"id": event_id},
+        )
+    ).scalar()
+    if ref is None or total is None:
+        return None
+    drivers = await event_drivers(conn, event_id)
+    pts = ref.points
+    status = (
+        await conn.execute(
+            text("select lap, track_status from laps where event_id = :id and session = 'R'"),
+            {"id": event_id},
+        )
+    ).all()
+    found = race_periods(race_sequence([(r.lap, r.track_status) for r in status]))
+    return ReplayResponse(
+        event_id=event_id,
+        total_laps=total,
+        reference=ReplayLine(
+            driver=drivers[ref.driver_id],
+            lap=ref.lap,
+            lap_time_ms=ref.lap_time_ms,
+            x=[round(v, 4) for v in pts["x"]],
+            y=[round(v, 4) for v in pts["y"]],
+            t=lap_fractions(pts["d"], pts["speed"]),
+        ),
+        periods=[
+            ReplayPeriod(kind=p.kind, start_lap=p.start, end_lap=p.start + p.length - 1)
+            for p in found
+        ],
+    )

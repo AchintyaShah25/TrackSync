@@ -10,6 +10,7 @@ from ..schemas.events import (
     EventDetail,
     LapChartResponse,
     LapsPage,
+    ReplayResponse,
     ResultRow,
     StrategyResponse,
     TracesResponse,
@@ -87,3 +88,13 @@ async def get_traces(
     if traces is None:
         raise HTTPException(404, f"event {event_id} not found")
     return traces
+
+
+@router.get("/{event_id}/replay", response_model=ReplayResponse)
+async def get_replay(event_id: int, conn: Conn):
+    """The race's fastest lap as a path and its safety-car periods (decision 0052)."""
+    await _require_event(event_id, conn)
+    replay = await service.get_replay(conn, event_id)
+    if replay is None:
+        raise HTTPException(404, f"no replay for event {event_id} (needs 2023+ race data)")
+    return replay

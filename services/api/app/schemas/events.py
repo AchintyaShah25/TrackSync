@@ -18,6 +18,7 @@ class Availability(BaseModel):
     pit_stops: bool  # at least one pit stop recorded
     traces: bool  # fastest-lap telemetry and the track map
     forecast: bool  # compounds and a fitted race model for the circuit
+    replay: bool = False  # race laps and a recorded race lap to animate them on (0052)
 
 
 class EventDetail(EventSummary):
@@ -114,3 +115,28 @@ class TracesResponse(BaseModel):
     session: str
     circuit_id: str
     traces: list[Trace]
+
+
+class ReplayLine(BaseModel):
+    """The race's fastest lap as a path: x/y in the circuit frame and t, the share of the
+    lap time elapsed at each point (0 at the line, 1 back at it). Cars are placed along it."""
+
+    driver: DriverRef
+    lap: int
+    lap_time_ms: int
+    x: list[float]
+    y: list[float]
+    t: list[float]
+
+
+class ReplayPeriod(BaseModel):
+    kind: str  # "SC" (red flags included) or "VSC"
+    start_lap: int
+    end_lap: int
+
+
+class ReplayResponse(BaseModel):
+    event_id: int
+    total_laps: int
+    reference: ReplayLine
+    periods: list[ReplayPeriod]
