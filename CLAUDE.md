@@ -144,8 +144,11 @@ own data. Do not scrape news sites.
 
 **All four milestones shipped.** Milestone 4 (polish: JSON logs with request ids, axe
 a11y checks, "How it's built" page, README case study) shipped 2026-12-18; Milestone 3
-shipped 2026-11-16; Milestones 1-2 shipped 2026-11-15/16. **v2 in progress:** seasons
-2008-2022 (decisions 0039, 0045, 0046) are built, deployed and backfilled in production
+shipped 2026-11-16; Milestones 1-2 shipped 2026-11-15/16. **v2 in progress:** extra charts
+(race pace box plot, teammate battles; decision 0051) built 2026-12-21. Next, in the owner's
+order, each planned separately: race replay, prediction leaderboard, racing game with time
+trials.
+Seasons 2008-2022 (decisions 0039, 0045, 0046) are built, deployed and backfilled in production
 (done 2026-12-20: seven ETL runs, database 136 MB of 500). To reload or extend old seasons,
 use the ETL workflow's `seasons` input (one run at a time, ~5 h each, newest first,
 `--missing-only` resumes). Old season pages render on demand (only 2023+ are pre-built,

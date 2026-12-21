@@ -82,7 +82,7 @@ main cost, so downsample and measure (`make db-size`) after each backfill.
 
 Public: `GET /health`, `/seasons`, `/seasons/{y}/events`, `/events/{id}`,
 `/events/{id}/results`, `/events/{id}/laps`, `/events/{id}/lapchart`, `/events/{id}/stints`,
-`/events/{id}/traces?drivers=VER,NOR`, `/standings/{y}`, `/circuits/{id}`,
+`/events/{id}/traces?drivers=VER,NOR`, `/standings/{y}`, `/seasons/{y}/teammates`, `/circuits/{id}`,
 `POST /strategy/simulate`.
 
 Authenticated or guest (demo mode, stricter limits): `POST /chat`.
@@ -210,7 +210,9 @@ Free-tier limits change often; re-check provider pricing pages before each miles
   track map or tyre compounds for those seasons. Laps tab with a position chart and a
   lap-time chart for every season; race tabs follow each race's data. Built 2026-12-18;
   production backfill done 2026-12-20 (seven GitHub Actions runs; database 136 MB)
-- Extra charts: lap time distribution, teammate head-to-head
+- [x] Extra charts: lap time distribution, teammate head-to-head (decision 0051): a race
+  pace box plot on the Laps tab and teammate battles on each season page, for every season
+  from 2008. Built 2026-12-21
 
 ## 9. Open decisions
 
