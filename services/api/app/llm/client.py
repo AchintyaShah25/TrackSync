@@ -120,6 +120,7 @@ class OpenAICompatClient:
         *,
         temperature: float = 0.2,
         max_tokens: int = 900,
+        tool_choice: str = "auto",
     ) -> ChatResult:
         p = self.provider
         if p.name == "gemini":
@@ -132,7 +133,9 @@ class OpenAICompatClient:
         }
         if tools:
             payload["tools"] = tools
-            payload["tool_choice"] = "auto"
+            # "none" keeps the tool definitions (the history refers to them) but asks for
+            # text: the agent's forced final answer (decision 0050).
+            payload["tool_choice"] = tool_choice
         headers = {
             "Authorization": f"Bearer {p.api_key}",
             "Content-Type": "application/json",

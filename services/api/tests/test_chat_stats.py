@@ -72,9 +72,11 @@ async def test_old_seasons_say_not_recorded_instead_of_none(ctx):
 
     Why: before 2023 we have no track status or compounds, and no pit stops before 2011
     (decision 0045). Answering "no safety cars" or "Unknown tyres" would be false facts, and
-    a stop count pieced together from an article was wrong in the 2026-12-20 eval.
+    a stop count pieced together from an article was wrong in the 2026-12-20 eval. Told only
+    "not recorded", Gemini searched articles for safety-car laps until its tool budget ran
+    out (decision 0050).
     """
-    with pytest.raises(StatsError, match="not recorded"):
+    with pytest.raises(StatsError, match=r"not recorded.*do not search articles"):
         await run_query(ctx, "safety_cars", {"season": 2012, "race": "Brazil"})
     strat = await run_query(ctx, "race_strategy", {"season": 2012, "race": "Brazil"})
     assert strat["strategies"][0]["stints"] == ["Laps 1-2", "Laps 3-4"]

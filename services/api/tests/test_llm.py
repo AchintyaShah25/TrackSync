@@ -71,6 +71,20 @@ async def test_client_sends_openai_request_and_parses_message():
     assert res.message["tool_calls"][0]["function"]["name"] == "f" and res.provider == "groq"
 
 
+async def test_client_can_forbid_tool_calls_but_keep_the_definitions():
+    """tool_choice="none" is sent with the tools, so the model must answer in text.
+
+    Why: the agent's forced final answer needs the tool definitions (the history refers to
+    them) but no new calls; without tools at all, Gemini still asked for one (decision 0050).
+    """
+    s = Script(ok("answer"))
+    await client("gemini", s).chat(
+        [{"role": "user", "content": "q"}], tools=[{"type": "function"}], tool_choice="none"
+    )
+    body = s.calls[0][2]
+    assert body["tool_choice"] == "none" and body["tools"] == [{"type": "function"}]
+
+
 @pytest.mark.parametrize(
     ("response", "error"),
     [

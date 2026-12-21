@@ -216,4 +216,4 @@ Free-tier limits change often; re-check provider pricing pages before each miles
 
 - ~~Final project name~~: **TrackSync** (decided 2026-11-14, decision 0014); domain still open
 - ~~Embeddings~~: Gemini embedding API + Postgres full-text, hybrid (decided 2026-11-16, decision 0027)
-- Which three or four example analyses to feature on the landing page
+- ~~Which three or four example analyses to feature on the landing page~~: the current five (Verstappen vs Norris at Monza, strategy in São Paulo, a Monza one-stop forecast, Hamilton's 2008 title lap by lap, Monaco by speed) plus the latest race; kept as they are (decided 2026-12-21)

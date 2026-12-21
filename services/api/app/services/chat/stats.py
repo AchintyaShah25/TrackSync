@@ -504,7 +504,8 @@ async def safety_cars(ctx: StatsContext, season: int | None = None, race=None):
     if not any(r.track_status for r in laps):
         raise StatsError(
             f"safety car periods are not recorded for the {_race_label(ev)} (our data has "
-            f"them from {DETAILED_FIRST_SEASON}); do not say there were none"
+            f"them from {DETAILED_FIRST_SEASON}); say so, do not say there were none, and do not "
+            "search articles for lap numbers"
         )
     found = periods(race_sequence([(r.lap, r.track_status) for r in laps]))
     return {

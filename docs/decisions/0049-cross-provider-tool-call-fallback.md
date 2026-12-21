@@ -52,3 +52,7 @@ Gemini answered correctly from a Groq tool call carrying the placeholder.
   the nullable schema.
 - The eval runs with a longer pause between questions (10 s) so it measures answers,
   not Groq's per-minute token limit.
+
+## Follow-up (2026-12-21)
+The empty final answer from Gemini that this eval found (stats-28) is traced and fixed in
+decision 0050, with the citation shapes and the beginner glossary.
