@@ -1,16 +1,25 @@
 "use client";
 
 import Link from "next/link";
-
-import type { GameTrack } from "@/lib/api/types";
+import type { GameTrack, TimeTrialBoards as Boards } from "@/lib/api/types";
+import type { LapResult } from "@/lib/game/lap";
 import { formatLapTime } from "@/lib/format";
 import { usePreferences } from "@/lib/queries/me";
 
 import { GameCanvas } from "./GameCanvas";
+import { LapSaver, useLapSaving } from "./LapSaver";
+import { TimeTrialBoards } from "./TimeTrialBoards";
 
 /** The game page body: the game, how to play, and what you're racing against. */
-export function GameView({ track }: { track: GameTrack }) {
+export function GameView({ track, boards }: { track: GameTrack; boards: Boards | null }) {
   const { prefs } = usePreferences();
+  const saving = useLapSaving(track.id);
+  // Only valid laps with every gate are offered for saving.
+  const onLap = (r: LapResult) => {
+    if (r.valid && r.gates.length === track.gates.length) {
+      saving.submit({ circuit_id: track.id, lap_ms: r.ms, gates: r.gates, physics_version: track.physics.version });
+    }
+  };
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -23,7 +32,13 @@ export function GameView({ track }: { track: GameTrack }) {
           {track.ghost.event_name.replace(" Grand Prix", " GP")} pole, {formatLapTime(track.ghost.lap_time_ms)}
         </p>
       </div>
-      <GameCanvas track={track} units={prefs.units} />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex flex-col gap-3">
+          <GameCanvas track={track} units={prefs.units} onLap={onLap} />
+          <LapSaver circuitId={track.id} saving={saving} />
+        </div>
+        <TimeTrialBoards circuitId={track.id} initial={boards} />
+      </div>
       <section aria-labelledby="how-to-play" className="flex flex-col gap-2 text-sm text-muted">
         <h2 id="how-to-play" className="text-base font-medium text-fg">
           How to play

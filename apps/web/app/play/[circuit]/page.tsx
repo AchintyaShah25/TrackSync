@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { GameView } from "@/components/game/GameView";
 import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
-import type { GameTrack } from "@/lib/api/types";
+import type { GameTrack, TimeTrialBoards } from "@/lib/api/types";
 
 export const revalidate = 86400;
 
@@ -29,5 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function GamePage({ params }: Props) {
-  return <GameView track={await load(params)} />;
+  const track = await load(params);
+  const boards = await serverGetOrNull<TimeTrialBoards>(paths.gameBoards(track.id));
+  return <GameView track={track} boards={boards} />;
 }

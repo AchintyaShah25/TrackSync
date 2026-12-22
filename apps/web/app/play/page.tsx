@@ -21,7 +21,11 @@ export default async function PlayPage() {
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Drive a circuit</h1>
         <p className="max-w-2xl text-muted">
           A top-down time trial on the real track shapes, scaled to their true length. A ghost car drives the real pole
-          lap beside you. Keyboard or touch; nothing to install.
+          lap beside you. Keyboard or touch; nothing to install. Signed-in players set times on each circuit&apos;s
+          leaderboard, and the week before a race that circuit gets its own board.{" "}
+          <Link href="/play/hall-of-fame" className="text-accent underline underline-offset-2">
+            Hall of fame
+          </Link>
         </p>
       </div>
       {circuits.length === 0 ? (
@@ -33,7 +37,14 @@ export default async function PlayPage() {
               <Link href={`/play/${c.id}`} className="flex h-full items-center gap-4 p-4 hover:bg-surface-muted">
                 <MiniOutline points={c.outline} />
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate font-medium">{c.name}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-medium">{c.name}</span>
+                    {c.race_week?.open && (
+                      <span className="shrink-0 rounded-md border border-border-strong px-1.5 text-xs font-medium">
+                        Race week
+                      </span>
+                    )}
+                  </span>
                   <span className="text-xs text-muted">
                     {[c.locality, c.country].filter(Boolean).join(", ")} · {(c.length_m / 1000).toFixed(2)} km
                   </span>

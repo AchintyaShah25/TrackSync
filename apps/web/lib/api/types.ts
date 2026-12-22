@@ -456,6 +456,7 @@ export interface GameCircuit {
   length_m: number;
   pole: PoleLap;
   outline: [number, number][]; // normalized, for the picker's mini map
+  race_week: RaceWeek | null;
 }
 
 export interface GameGhost extends PoleLap {
@@ -489,4 +490,62 @@ export interface GameTrack {
   corners: { number: number; letter: string; x: number; y: number }[];
   physics: GamePhysics;
   ideal_lap_ms: number;
+}
+
+// Time trials (decision 0054).
+export interface RaceWeek {
+  event_id: number;
+  season: number;
+  name: string;
+  opens_utc: string;
+  closes_utc: string; // the board freezes here
+  open: boolean;
+}
+
+export interface BoardRow {
+  rank: number;
+  nickname: string;
+  lap_ms: number;
+  set_at: string;
+}
+
+export interface TimeTrialBoards {
+  circuit_id: string;
+  all_time: { rows: BoardRow[] };
+  race_week: RaceWeek | null;
+  race_week_board: { rows: BoardRow[] } | null;
+}
+
+export interface LapIn {
+  circuit_id: string;
+  lap_ms: number;
+  gates: number[];
+  physics_version: number;
+}
+
+export interface LapSaved {
+  improved: boolean;
+  best_ms: number;
+  rank: number;
+  race_week: RaceWeek | null;
+  week_improved: boolean;
+  week_best_ms: number | null;
+  week_rank: number | null;
+}
+
+export interface MyLap {
+  circuit_id: string;
+  board: string;
+  lap_ms: number;
+  set_at: string;
+}
+
+export interface HallOfFameEntry {
+  event_id: number;
+  season: number;
+  name: string;
+  circuit_id: string;
+  circuit_name: string;
+  nickname: string;
+  lap_ms: number;
 }

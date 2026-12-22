@@ -20,6 +20,7 @@ const PAGES: [string, string][] = [
   ["predict", "/predict"],
   ["play", "/play"],
   ["game", "/play/monza"],
+  ["hall of fame", "/play/hall-of-fame"],
   ["how it's built", "/how-its-built"],
   ["login", "/login"],
 ];

@@ -220,6 +220,10 @@ for (const scheme of ["light", "dark"] as const) {
       await noHorizontalOverflow(page);
       await page.locator("a[href='/play/monza']").click();
       await expect(page.getByRole("heading", { name: /Monza/, level: 1 })).toBeVisible();
+      // Time trials (decision 0054): an empty all-time board and a sign-in prompt for guests.
+      await expect(page.getByRole("heading", { name: "Leaderboard" })).toBeVisible();
+      await expect(page.getByText("No times yet")).toBeVisible();
+      await expect(page.getByText("to put your valid laps on the leaderboard")).toBeVisible();
       const speed = page.getByTestId("hud-speed");
       await expect(speed).toHaveText("144 km/h"); // the flying start, 40 m/s, waiting for Start
       await page.getByRole("button", { name: "Start", exact: true }).click();
@@ -239,6 +243,16 @@ for (const scheme of ["light", "dark"] as const) {
       await noHorizontalOverflow(page);
       await shot(page, "game", scheme);
       expect(errors).toEqual([]);
+    });
+
+    // Why: race-week winners are listed once boards freeze (decision 0054); before the
+    // first race week the page must explain when it fills.
+    test(`hall of fame explains it fills with race weeks (${scheme})`, async ({ page }) => {
+      await page.goto("/play");
+      await page.getByRole("link", { name: "Hall of fame" }).click();
+      await expect(page.getByRole("heading", { name: "Hall of fame", level: 1 })).toBeVisible();
+      await expect(page.getByText("No race weeks yet")).toBeVisible();
+      await noHorizontalOverflow(page);
     });
 
     // Why: tabs follow each race's data (decision 0046): a 2008 race has no telemetry,
