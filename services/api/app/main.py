@@ -13,7 +13,17 @@ from .llm import build_chain
 from .llm.client import urllib_transport
 from .logging_setup import configure_logging, install_request_logging
 from .ratelimit import SimulateLimiter
-from .routers import chat, circuits, events, health, me, seasons, standings, strategy
+from .routers import (
+    chat,
+    circuits,
+    events,
+    health,
+    me,
+    predictions,
+    seasons,
+    standings,
+    strategy,
+)
 from .services.chat.limits import ChatLimiter
 
 
@@ -42,6 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.embed_transport = urllib_transport
     app.state.auth = AuthVerifier(settings.supabase_url, settings.supabase_anon_key)
     app.state.chat_limiter = ChatLimiter.from_settings(settings)
+    app.state.prediction_limiter = predictions.write_limiter()
     # Order matters: request logging innermost (its 500s still get CORS headers), CORS outermost.
     install_request_logging(app, settings.slow_request_ms)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
@@ -52,7 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
         expose_headers=["X-Request-ID"],
     )
-    for module in (health, seasons, events, standings, circuits, strategy, chat, me):
+    for module in (health, seasons, events, standings, circuits, strategy, chat, me, predictions):
         app.include_router(module.router)
     return app
 
