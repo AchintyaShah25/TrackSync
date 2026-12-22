@@ -18,6 +18,8 @@ const PAGES: [string, string][] = [
   ["latest race strategy", "/races/2026/20/strategy?session=R"], // derived card; fixture data
   ["chat", "/chat"],
   ["predict", "/predict"],
+  ["play", "/play"],
+  ["game", "/play/monza"],
   ["how it's built", "/how-its-built"],
   ["login", "/login"],
 ];

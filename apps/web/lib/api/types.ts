@@ -439,3 +439,54 @@ export interface Leaderboard {
 export interface Player {
   nickname: string | null;
 }
+
+// Racing game (decision 0054). Mirrors services/api/app/schemas/game.py.
+export interface PoleLap {
+  driver: DriverRef;
+  season: number;
+  event_name: string;
+  lap_time_ms: number;
+}
+
+export interface GameCircuit {
+  id: string;
+  name: string;
+  locality: string | null;
+  country: string | null;
+  length_m: number;
+  pole: PoleLap;
+  outline: [number, number][]; // normalized, for the picker's mini map
+}
+
+export interface GameGhost extends PoleLap {
+  x: number[];
+  y: number[];
+  t: number[];
+}
+
+export interface GamePhysics {
+  version: number;
+  grip_base: number;
+  grip_aero: number;
+  accel_max: number;
+  top_speed: number;
+  drag: number;
+  brake_base: number;
+  brake_aero: number;
+  off_track_grip: number;
+}
+
+export interface GameTrack {
+  id: string;
+  name: string;
+  length_m: number;
+  width_m: number;
+  x: number[]; // metres, start line first, driving order
+  y: number[];
+  gates: number[]; // shares of the lap distance
+  ghost_gate_ms: number[];
+  ghost: GameGhost;
+  corners: { number: number; letter: string; x: number; y: number }[];
+  physics: GamePhysics;
+  ideal_lap_ms: number;
+}

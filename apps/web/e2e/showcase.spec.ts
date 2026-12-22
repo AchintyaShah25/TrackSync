@@ -210,6 +210,37 @@ for (const scheme of ["light", "dark"] as const) {
       expect(errors).toEqual([]);
     });
 
+    // Why: the racing game (decision 0054) must list every playable circuit and drive with
+    // the keyboard (or touch on phones) from build-time track data, with the API asleep.
+    test(`racing game lists circuits and drives (${scheme})`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto("/play");
+      await expect(page.getByRole("heading", { name: "Drive a circuit" })).toBeVisible();
+      expect(await page.locator("a[href^='/play/']").count()).toBeGreaterThanOrEqual(20);
+      await noHorizontalOverflow(page);
+      await page.locator("a[href='/play/monza']").click();
+      await expect(page.getByRole("heading", { name: /Monza/, level: 1 })).toBeVisible();
+      const speed = page.getByTestId("hud-speed");
+      await expect(speed).toHaveText("144 km/h"); // the flying start, 40 m/s, waiting for Start
+      await page.getByRole("button", { name: "Start", exact: true }).click();
+      const mobile = test.info().project.name === "mobile";
+      if (mobile) {
+        await expect(page.getByRole("button", { name: "Brake" })).toBeVisible(); // auto-throttle
+      } else {
+        await page.getByRole("application").press("ArrowUp"); // focus stays on the game
+        await page.keyboard.down("ArrowUp");
+      }
+      await expect.poll(async () => parseInt((await speed.textContent()) ?? "0", 10), { timeout: 5000 }).toBeGreaterThan(170);
+      if (!mobile) {
+        await page.keyboard.up("ArrowUp");
+        await page.getByRole("application").press("p");
+        await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+      }
+      await noHorizontalOverflow(page);
+      await shot(page, "game", scheme);
+      expect(errors).toEqual([]);
+    });
+
     // Why: tabs follow each race's data (decision 0046): a 2008 race has no telemetry,
     // strategy, forecast or map, while a 2024 race keeps all six views.
     test(`race tabs follow the data each season has (${scheme})`, async ({ page }) => {

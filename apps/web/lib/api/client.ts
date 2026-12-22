@@ -140,6 +140,8 @@ export const paths = {
   player: () => "/me/player",
   myPredictions: (season: number) => `/me/predictions?season=${season}`,
   myPrediction: (eventId: number) => `/me/predictions/${eventId}`,
+  gameCircuits: () => "/game/circuits",
+  gameTrack: (id: string) => `/game/circuits/${encodeURIComponent(id)}`,
   teammates: (year: number) => `/seasons/${year}/teammates`,
   circuit: (id: string) => `/circuits/${encodeURIComponent(id)}`,
   simulate: () => "/strategy/simulate",

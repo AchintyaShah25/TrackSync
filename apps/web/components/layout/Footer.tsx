@@ -27,6 +27,9 @@ export function Footer() {
           <Link className="underline hover:text-fg" href="/predict">
             Predict the podium
           </Link>
+          <Link className="underline hover:text-fg" href="/play">
+            Drive a circuit
+          </Link>
         </p>
       </div>
     </footer>

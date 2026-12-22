@@ -32,6 +32,13 @@ export async function Header() {
           >
             Predict
           </Link>
+          {/* From laptops up; phones and tablets reach it from the footer. */}
+          <Link
+            href="/play"
+            className="hidden whitespace-nowrap rounded-md px-3 py-2 text-muted hover:bg-surface-muted hover:text-fg md:inline-flex"
+          >
+            Play
+          </Link>
           {/* Hidden on phones, where the header is full; the footer links it there. */}
           <Link
             href="/how-its-built"
