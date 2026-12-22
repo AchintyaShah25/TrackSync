@@ -54,7 +54,8 @@ describe("race tabs follow data availability (decision 0046)", () => {
   // Why: snapshots recorded before decision 0052 have no replay flag; a race trace and race
   // laps still mean the race can be replayed, and no race trace means no Replay tab.
   it("infers the replay flag for older snapshots", () => {
-    const { replay: _, ...old } = ALL;
+    const old: Partial<Availability> = { ...ALL };
+    delete old.replay;
     const withTrace = { ...event(2024, {}), availability: old as Availability, trace_sessions: ["Q", "R"] };
     expect(hasView(withTrace, "replay")).toBe(true);
     expect(hasView({ ...withTrace, trace_sessions: ["Q"] }, "replay")).toBe(false);

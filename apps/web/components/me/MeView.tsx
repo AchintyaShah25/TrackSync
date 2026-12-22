@@ -6,7 +6,9 @@ import { useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import type { DriverRef, Preferences } from "@/lib/api/types";
 import { useDeleteSaved, usePreferences, useSaved, useSavePreferences } from "@/lib/queries/me";
+import { usePlayer } from "@/lib/queries/predictions";
 
+import { NicknameForm } from "../predict/NicknameForm";
 import { Button } from "../ui/Button";
 import { Segmented } from "../ui/Segmented";
 import { Skeleton } from "../ui/Skeleton";
@@ -40,6 +42,7 @@ export function MeView({ drivers }: { drivers: DriverRef[] }) {
         </Button>
       </div>
       <PreferencesForm drivers={drivers} />
+      <NicknameSection />
       <SavedList />
     </div>
   );
@@ -169,6 +172,25 @@ function SavedList() {
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
+      )}
+    </section>
+  );
+}
+
+/** The public leaderboard nickname (decision 0053); empty until the first prediction. */
+function NicknameSection() {
+  const player = usePlayer();
+  return (
+    <section aria-labelledby="nickname-heading" className="flex flex-col gap-3">
+      <h2 id="nickname-heading" className="text-lg font-semibold tracking-tight">
+        Predictions
+      </h2>
+      {player.isPending ? (
+        <Skeleton className="h-20" label="Loading your nickname" />
+      ) : player.isError ? (
+        <ErrorState error={player.error} onRetry={() => player.refetch()} />
+      ) : (
+        <NicknameForm key={player.data.nickname ?? ""} current={player.data.nickname} />
       )}
     </section>
   );

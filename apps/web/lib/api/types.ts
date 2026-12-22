@@ -366,3 +366,76 @@ export interface ChatResponse {
   provider: string;
   model: string;
 }
+
+// Race prediction leaderboard (decision 0053).
+export interface OpenRace {
+  event_id: number;
+  season: number;
+  round: number;
+  name: string;
+  circuit_name: string;
+  race_start_utc: string; // predictions lock at lights out
+  drivers: DriverRef[];
+  lineup_note: string | null;
+}
+
+export interface OpenResponse {
+  open: OpenRace | null;
+  reason: string | null; // "off-season"
+}
+
+export interface PredictionIn {
+  p1: string;
+  p2: string;
+  p3: string;
+  fastest_lap: string;
+}
+
+export interface PredictionScore {
+  points: number;
+  exact: number;
+  on_podium: number;
+  fastest_lap: boolean;
+}
+
+export interface RaceOutcome {
+  podium: string[];
+  fastest_lap: string | null;
+}
+
+export interface Prediction extends PredictionIn {
+  event_id: number;
+  season: number;
+  round: number;
+  name: string;
+  race_start_utc: string | null;
+  locked: boolean;
+  score: PredictionScore | null;
+  outcome: RaceOutcome | null;
+  updated_at: string;
+}
+
+export interface MyPredictions {
+  season: number;
+  nickname: string | null;
+  points: number;
+  rank: number | null;
+  predictions: Prediction[];
+}
+
+export interface LeaderboardRow {
+  rank: number;
+  nickname: string;
+  points: number;
+  races: number;
+  exact: number;
+}
+
+export interface Leaderboard {
+  season: number;
+  rows: LeaderboardRow[];
+}
+
+export interface Player {
+  nickname: string | null;
+}

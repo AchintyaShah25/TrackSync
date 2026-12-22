@@ -135,6 +135,11 @@ export const paths = {
   traces: (id: number, drivers: string[], session = "Q") =>
     `/events/${id}/traces?session=${session}&drivers=${drivers.map(encodeURIComponent).join(",")}`,
   standings: (year: number) => `/standings/${year}`,
+  predictionsOpen: () => "/predictions/open",
+  leaderboard: (season: number) => `/predictions/leaderboard/${season}`,
+  player: () => "/me/player",
+  myPredictions: (season: number) => `/me/predictions?season=${season}`,
+  myPrediction: (eventId: number) => `/me/predictions/${eventId}`,
   teammates: (year: number) => `/seasons/${year}/teammates`,
   circuit: (id: string) => `/circuits/${encodeURIComponent(id)}`,
   simulate: () => "/strategy/simulate",

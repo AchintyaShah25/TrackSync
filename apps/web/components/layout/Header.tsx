@@ -25,6 +25,13 @@ export async function Header() {
           <Link href="/chat" className="whitespace-nowrap rounded-md px-2 py-2 text-muted hover:bg-surface-muted hover:text-fg sm:px-3">
             Chat
           </Link>
+          {/* From tablets up; phones reach it from the footer (the header is full there). */}
+          <Link
+            href="/predict"
+            className="hidden whitespace-nowrap rounded-md px-3 py-2 text-muted hover:bg-surface-muted hover:text-fg sm:inline-flex"
+          >
+            Predict
+          </Link>
           {/* Hidden on phones, where the header is full; the footer links it there. */}
           <Link
             href="/how-its-built"

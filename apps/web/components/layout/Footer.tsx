@@ -20,9 +20,12 @@ export function Footer() {
           </a>
           . Circuit info via MultiViewer. For non-commercial use.
         </p>
-        <p>
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
           <Link className="underline hover:text-fg" href="/how-its-built">
             How it&apos;s built
+          </Link>
+          <Link className="underline hover:text-fg" href="/predict">
+            Predict the podium
           </Link>
         </p>
       </div>

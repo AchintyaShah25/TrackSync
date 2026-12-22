@@ -23,7 +23,11 @@ function watchErrors(page: Page) {
 }
 
 async function noHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  // clientWidth, not innerWidth: on a mobile viewport Chrome zooms out to fit wide content,
+  // so innerWidth grew with the overflow and this check could never fail (found 2026-12-21).
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow, "page must not scroll sideways").toBeLessThanOrEqual(1);
 }
 
@@ -181,6 +185,29 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page.getByText("Virtual safety car", { exact: true })).toBeVisible();
       await page.getByRole("slider").fill("50");
       await expect(page.getByText(/^(Virtual s|S)afety car$/)).toHaveCount(0);
+    });
+
+    // Why: predictions (decision 0053) open by themselves when a calendar loads; until then
+    // the page must explain the off-season, show the rules and the (empty) leaderboard, and
+    // the header must still fit a phone with the extra link.
+    test(`predict page explains the off-season (${scheme})`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.goto("/");
+      // The header link on wider screens, the footer link on phones (the header is full there).
+      const wide = test.info().project.name === "desktop";
+      const link = wide
+        ? page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Predict" })
+        : page.getByRole("contentinfo").getByRole("link", { name: "Predict the podium" });
+      await link.click();
+      await expect(page).toHaveURL(/\/predict$/);
+      await expect(page.getByRole("heading", { name: "Predict the podium" })).toBeVisible();
+      await expect(page.getByRole("list", { name: "Scoring" })).toContainText("Up to 18 a race");
+      await expect(page.getByText("No race to predict right now")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "2026 leaderboard" })).toBeVisible();
+      await expect(page.getByText("No scores yet")).toBeVisible();
+      await noHorizontalOverflow(page);
+      await shot(page, "predict", scheme);
+      expect(errors).toEqual([]);
     });
 
     // Why: tabs follow each race's data (decision 0046): a 2008 race has no telemetry,

@@ -68,39 +68,43 @@ export function TeammateBattles({ data }: { data: TeammatesResponse }) {
           .
         </p>
       )}
-      <table className="sr-only">
-        <caption>Teammate head-to-head, {data.season}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Team</th>
-            <th scope="col">Drivers</th>
-            <th scope="col">Rounds together</th>
-            <th scope="col">Qualifying</th>
-            <th scope="col">Races</th>
-            <th scope="col">Points</th>
-          </tr>
-        </thead>
-        <tbody>
-          {all.map((r) => (
-            <tr key={r.key}>
-              <td>{r.teamName}</td>
-              <td>
-                {r.a.full_name} v {r.b.full_name}
-              </td>
-              <td>{r.sharedRounds}</td>
-              <td>
-                {r.pair.qualifying.a}–{r.pair.qualifying.b}
-              </td>
-              <td>
-                {r.pair.races.a}–{r.pair.races.b}
-              </td>
-              <td>
-                {formatValue(r.pair.points.a, "points")}–{formatValue(r.pair.points.b, "points")}
-              </td>
+      {/* sr-only on the wrapper: a table won't shrink to 1 px, so on the table itself it made
+          season pages scroll sideways on phones (found 2026-12-21). */}
+      <div className="sr-only">
+        <table>
+          <caption>Teammate head-to-head, {data.season}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Team</th>
+              <th scope="col">Drivers</th>
+              <th scope="col">Rounds together</th>
+              <th scope="col">Qualifying</th>
+              <th scope="col">Races</th>
+              <th scope="col">Points</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {all.map((r) => (
+              <tr key={r.key}>
+                <td>{r.teamName}</td>
+                <td>
+                  {r.a.full_name} v {r.b.full_name}
+                </td>
+                <td>{r.sharedRounds}</td>
+                <td>
+                  {r.pair.qualifying.a}–{r.pair.qualifying.b}
+                </td>
+                <td>
+                  {r.pair.races.a}–{r.pair.races.b}
+                </td>
+                <td>
+                  {formatValue(r.pair.points.a, "points")}–{formatValue(r.pair.points.b, "points")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
