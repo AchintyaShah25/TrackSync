@@ -54,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.auth = AuthVerifier(settings.supabase_url, settings.supabase_anon_key)
     app.state.chat_limiter = ChatLimiter.from_settings(settings)
     app.state.prediction_limiter = predictions.write_limiter()
+    app.state.lap_limiter = game.lap_limiter()
     # Order matters: request logging innermost (its 500s still get CORS headers), CORS outermost.
     install_request_logging(app, settings.slow_request_ms)
     app.add_middleware(GZipMiddleware, minimum_size=1024)

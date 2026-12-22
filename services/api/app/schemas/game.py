@@ -1,11 +1,22 @@
 """Racing game: playable circuits, track geometry and the pole-lap ghost (decision 0054)."""
 
+from datetime import datetime
+
 from pydantic import BaseModel
 
 from .common import DriverRef
 
 GATES = 20  # timing gates per lap, at the middle of 20 equal-length sections
 TRACK_WIDTH_M = 15.0
+
+
+class RaceWeek(BaseModel):
+    event_id: int
+    season: int
+    name: str
+    opens_utc: datetime
+    closes_utc: datetime  # the board freezes here
+    open: bool
 
 
 class PoleLap(BaseModel):
@@ -23,6 +34,7 @@ class GameCircuit(BaseModel):
     length_m: int
     pole: PoleLap
     outline: list[list[float]]  # small [x, y] polyline for the picker's mini map (normalized)
+    race_week: RaceWeek | None = None  # set while this circuit's race week board is open
 
 
 class Ghost(PoleLap):
