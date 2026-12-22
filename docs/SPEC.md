@@ -87,7 +87,10 @@ Public: `GET /health`, `/seasons`, `/seasons/{y}/events`, `/events/{id}`,
 
 Authenticated or guest (demo mode, stricter limits): `POST /chat`.
 
-Authenticated: `GET/PUT /me/preferences`, `/me/saved`.
+Authenticated: `GET/PUT /me/preferences`, `/me/saved`, `GET/PUT /me/player`,
+`GET /me/predictions`, `PUT /me/predictions/{event_id}`.
+
+Predictions (public): `GET /predictions/open`, `/predictions/leaderboard/{season}`.
 
 ## 5. Milestones
 
@@ -151,8 +154,9 @@ Acceptance: backtest metrics recorded; simulation responses under 1.5 s cold-cac
       widgets; saved charts and strategies
 - [x] Demo mode: every feature usable without sign-up (guest chat with a stricter
       rate limit); sign-in only needed to save things
-- [ ] Optional, only if ahead of schedule: race prediction leaderboard (predict podium
-      + fastest lap before lights out, scored automatically after the ETL ingests results)
+- [x] Optional, only if ahead of schedule: race prediction leaderboard (predict podium
+      + fastest lap before lights out, scored automatically after the ETL ingests results).
+      Built in v2 on 2026-12-21 (decision 0053); opens with the 2027 calendar
 
 Acceptance: eval scores recorded; stats answers come from `query_stats`, not retrieval;
 a user cannot read another user's rows (RLS test); a guest can try every hero feature.
@@ -199,7 +203,8 @@ Free-tier limits change often; re-check provider pricing pages before each miles
 
 ## 8. v2 backlog (do not start before Milestone 4 is done)
 
-- Race prediction leaderboard (if not done in Milestone 3)
+- [x] Race prediction leaderboard (if not done in Milestone 3): `/predict`, decision 0053.
+  Built 2026-12-21
 - Browser racing game: top-down Canvas 2D on the real X/Y circuit outlines from
   Milestone 1, arcade physics, keyboard + touch controls, ghost of the real pole lap
 - Race-week time-trial leaderboard with server-side lap validation (checkpoints,
