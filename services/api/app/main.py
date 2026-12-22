@@ -17,6 +17,7 @@ from .routers import (
     chat,
     circuits,
     events,
+    game,
     health,
     me,
     predictions,
@@ -63,7 +64,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
         expose_headers=["X-Request-ID"],
     )
-    for module in (health, seasons, events, standings, circuits, strategy, chat, me, predictions):
+    for module in (
+        health,
+        seasons,
+        events,
+        standings,
+        circuits,
+        strategy,
+        chat,
+        me,
+        predictions,
+        game,
+    ):
         app.include_router(module.router)
     return app
 
