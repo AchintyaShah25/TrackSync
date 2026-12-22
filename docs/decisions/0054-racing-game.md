@@ -1,6 +1,7 @@
 # 0054: Racing game: real circuits in metres, shared arcade physics, a pole-lap ghost
 
-- **Status:** Accepted (phase 1, the playable game; time trials follow in phase 2)
+- **Status:** Accepted (phase 1, the playable game, and phase 2, time trials; see the
+  follow-up below)
 - **Date:** 2026-12-22
 - **Milestone:** v2 ("Browser racing game", SPEC §8)
 
@@ -90,3 +91,43 @@ Options 2 and 4.
   changes follow the newest outline.
 - **Not done here:** time trials, boards and the hall of fame (phase 2), and the
   server-side lap checks that use `ideal_profile`.
+
+## Follow-up (2026-12-22): phase 2, time trials
+- **Storage** (migration `20261222120000_time_trials.sql`): `time_trial_bests` keeps one
+  row per player, circuit and board (`'all'` or a race week's event id). That's the
+  personal best, its 20 gate times and the physics version.
+  - Row-level security gives signed-in users `select` on their own rows only. Writes go
+    through the API, as with predictions (decision 0053).
+  - Players reuse the moderated nicknames from 0053.
+- **Lap checks** (`POST /me/laps`):
+  - The physics version must be current.
+  - Gate times must rise inside the lap.
+  - The lap must take at least 92% of the game's best possible lap on that track, and each
+    of the 21 sections at least 75% of its best possible time, using
+    `game_physics.ideal_gate_times` with the shared constants.
+  - Rate limits: 6 laps a minute and 500 a day per player (`usage_counters`).
+  - A lap replaces the stored best only when faster, or when the stored best is from older
+    handling.
+  - The floors leave room for players who use the track's width. Bot laps driven with the
+    browser physics passed: Monza 1.065× the best possible lap, Monaco 1.118×, tightest
+    section 1.015×.
+  - A determined forger could still submit a plausible fake, as the owner accepted when
+    choosing this approach.
+- **Race weeks:** from 7 days before a race at the circuit until 3 hours after its start.
+  - A lap set in that window also counts on the week's board.
+  - The board freezes because the API stops counting laps for it after the window.
+  - The circuit page shows the open week, or the latest closed week that has laps.
+  - `GET /game/hall-of-fame` lists the fastest lap of every closed week.
+  - `GET /game/circuits` marks circuits whose week is open ("Race week" badge on `/play`).
+- **Boards:** `GET /game/circuits/{id}/boards` gives the all-time top 50 for the current
+  physics, plus the week board, by nickname. Hidden players are excluded, ties share a rank,
+  and the response is cached for 60 s.
+- **Web:**
+  - Each valid lap (all gates, within track limits) is saved as it finishes. The response
+    shows the personal best and rank, and the boards refresh.
+  - Guests keep their best lap in `sessionStorage` (this tab only) and can save it after
+    signing in.
+  - Players without a nickname get the nickname form in place.
+  - `/play/hall-of-fame` lists the winners.
+- **Found on the way:** axe flagged the inline "Hall of fame" link on `/play` as told apart
+  from the text by colour only; it is underlined now.

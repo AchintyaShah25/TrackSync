@@ -58,4 +58,4 @@ write a new record that supersedes the old one.
 | 0051 | Race pace from the lap chart; teammate head-to-heads per shared round | Accepted | 2026-12-21 |
 | 0052 | Race replay from lap times and the race's fastest lap | Accepted | 2026-12-21 |
 | 0053 | Prediction leaderboard: API-only writes, scores computed on read, moderated nicknames | Accepted | 2026-12-21 |
-| 0054 | Racing game: real circuits in metres, shared arcade physics, a pole-lap ghost | Accepted | 2026-12-22 |
+| 0054 | Racing game and time trials: real circuits in metres, shared arcade physics, a pole-lap ghost, plausibility-checked boards | Accepted | 2026-12-22 |

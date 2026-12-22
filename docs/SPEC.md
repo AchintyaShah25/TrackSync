@@ -92,7 +92,8 @@ Authenticated: `GET/PUT /me/preferences`, `/me/saved`, `GET/PUT /me/player`,
 
 Predictions (public): `GET /predictions/open`, `/predictions/leaderboard/{season}`.
 
-Game (public): `GET /game/circuits`, `/game/circuits/{id}`.
+Game (public): `GET /game/circuits`, `/game/circuits/{id}`, `/game/circuits/{id}/boards`,
+`/game/hall-of-fame`. Authenticated: `POST /me/laps`, `GET /me/laps`.
 
 ## 5. Milestones
 
@@ -210,8 +211,10 @@ Free-tier limits change often; re-check provider pricing pages before each miles
 - [x] Browser racing game: top-down Canvas 2D on the real X/Y circuit outlines from
   Milestone 1, arcade physics, keyboard + touch controls, ghost of the real pole lap
   (decision 0054): `/play`, 26 circuits. Built 2026-12-22
-- Race-week time-trial leaderboard with server-side lap validation (checkpoints,
+- [x] Race-week time-trial leaderboard with server-side lap validation (checkpoints,
   plausible segment times, rate limits), freezing when the race ends, hall of fame
+  (decision 0054 follow-up): all-time boards per circuit plus race-week boards; floors from
+  the game's own best possible lap. Built 2026-12-22
 - [x] Race replay animation on the track map (decision 0052): a Replay tab for 2023+ races;
   cars placed from lap times along the race's fastest lap, timing tower, safety-car badge.
   Built 2026-12-21
