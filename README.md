@@ -29,9 +29,13 @@ TrackSync is an unofficial fan project, not affiliated with Formula 1, the FIA, 
 | ![Verstappen and Norris qualifying laps at Monza 2024: speed, throttle, brake and gear traces](docs/images/telemetry.png) | ![Every driver's tyre stints in the wet 2024 São Paulo Grand Prix](docs/images/strategy.png) |
 | **Strategy forecaster** | **Chat assistant** |
 | ![Fan chart of 500 simulated races comparing two one-stop strategies for Piastri at Monza 2024](docs/images/forecast.png) | ![The assistant answering a 2024 Norris vs Piastri question with a points chart](docs/images/chat.png) |
+| **Race replay** | **Racing game** |
+| ![Replay of the 2024 Italian Grand Prix at lap 20: every car on the track map beside the running order and gaps](docs/images/replay.png) | ![The racing game at Monaco, ready to start against Andrea Kimi Antonelli's 2026 pole lap, beside the time-trial leaderboard](docs/images/game.png) |
+| **Race pace** | **Teammate battles** |
+| ![Box plot of each driver's clean-lap times in the 2024 Italian Grand Prix, fastest median first](docs/images/pace.png) | ![How often each driver out-qualified their teammate across 2024](docs/images/teammates.png) |
 
-The screenshots come from the test build (`make screenshots`). The chat answer in the last
-one is a fixed example, filled with real 2024 figures from TrackSync's data.
+The screenshots come from the test build (`make screenshots`). The chat answer in the
+fourth is a fixed example, filled with real 2024 figures from TrackSync's data.
 
 ## How it's built
 

@@ -10,18 +10,26 @@ const OUT = "../../docs/images";
 test.skip(!process.env.README_SHOTS, "set README_SHOTS=1 (make screenshots)");
 test.use({ colorScheme: "light", viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 });
 
-async function shoot(page: Page, name: string, figure: string) {
+async function shoot(page: Page, name: string, figure: string, top = "main") {
   const target = page.locator(figure).first();
   await expect(target).toBeVisible();
   await page.mouse.move(0, 0); // no hover tooltips in the picture
   await page.waitForTimeout(800); // let Recharts finish its entry animation
-  // The page's main column from its top to just below the chart: header context plus chart.
+  // The page's main column from `top` (the page header by default, or a section further
+  // down) to just below the figure. Boxes are measured at scroll 0, so they are page
+  // coordinates for the full-page clip.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const main = await page.locator("main").boundingBox();
+  const start = await page.locator(top).first().boundingBox();
   const box = await target.boundingBox();
-  if (!main || !box) throw new Error(`no box for ${name}`);
-  const height = Math.min(box.y + box.height + 24 - main.y, 1400);
-  await page.setViewportSize({ width: 1280, height: Math.ceil(main.y + height + 8) });
-  await page.screenshot({ path: `${OUT}/${name}.png`, clip: { x: main.x, y: main.y, width: main.width, height } });
+  if (!main || !start || !box) throw new Error(`no box for ${name}`);
+  const y = top === "main" ? start.y : start.y - 16;
+  const height = Math.min(box.y + box.height + 24 - y, 1400);
+  await page.screenshot({
+    path: `${OUT}/${name}.png`,
+    fullPage: true,
+    clip: { x: main.x, y, width: main.width, height },
+  });
 }
 
 test.describe("README screenshots", () => {
@@ -77,5 +85,37 @@ test.describe("README screenshots", () => {
     await page.getByLabel("Your question").fill("How did Norris and Piastri compare in 2024?");
     await page.getByRole("button", { name: "Send" }).click();
     await shoot(page, "chat", "[role=log] figure");
+  });
+
+  // The replay (decision 0052) mid-race at Monza 2024, with the podium three labelled.
+  test("replay", async ({ page }) => {
+    await page.goto("/races/2024/16/replay?lap=20&drivers=LEC,PIA,NOR");
+    await expect(page.getByTestId("replay-lap")).toHaveText("Lap 20 / 53");
+    const map = "svg[aria-label^='Race replay map']";
+    await shoot(page, "replay", `div.grid:has(${map}) >> nth=-1`);
+  });
+
+  // The racing game (decision 0054) at Monaco, ready to start: the circuit, the mini map,
+  // the instructions and the empty time-trial board. (A shot mid-lap needs steering, which
+  // a test cannot do, and a straight at README size shows little.)
+  test("game", async ({ page }) => {
+    await page.goto("/play/monaco");
+    await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
+    await expect(page.getByText("No times yet")).toBeVisible();
+    await shoot(page, "game", "div.grid:has(canvas) >> nth=-1");
+  });
+
+  // Race pace box plot (decision 0051) for Monza 2024.
+  test("pace", async ({ page }) => {
+    await page.goto("/races/2024/16/laps");
+    const section = "section[aria-labelledby='pace-heading']";
+    await shoot(page, "pace", `${section} figure`, section);
+  });
+
+  // Teammate battles (decision 0051) for 2024, qualifying head-to-heads.
+  test("teammates", async ({ page }) => {
+    await page.goto("/seasons/2024");
+    const section = "section[aria-labelledby='teammates']";
+    await shoot(page, "teammates", "figure[aria-label^='Teammate head-to-head']", section);
   });
 });
