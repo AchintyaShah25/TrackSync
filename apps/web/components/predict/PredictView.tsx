@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ApiError } from "@/lib/api/client";
-import type { DriverRef, Leaderboard, OpenRace, OpenResponse, Prediction } from "@/lib/api/types";
+import type { DriverRef, Leaderboard, OpenRace, OpenResponse, OpenVoteResponse, Prediction } from "@/lib/api/types";
 import { markMine, MAX_POINTS, pickProblem, POINTS, timeLeft, toPrediction, type PickDraft } from "@/lib/predictions";
 import { useLeaderboard, useMyPredictions, useOpenRace, usePlayer, useSavePrediction } from "@/lib/queries/predictions";
+import { useOpenVote } from "@/lib/queries/votes";
+import { useNow } from "@/lib/useNow";
 import { useUrlState } from "@/lib/useUrlState";
 
 import { Button } from "../ui/Button";
@@ -28,11 +30,13 @@ const fmt = new Intl.DateTimeFormat("en", {
 export function PredictView({
   initialOpen,
   initialBoard,
+  initialOpenVote,
   season: defaultSeason,
   seasons,
 }: {
   initialOpen: OpenResponse | null;
   initialBoard: Leaderboard | null;
+  initialOpenVote: OpenVoteResponse | null;
   season: number;
   seasons: number[];
 }) {
@@ -62,6 +66,8 @@ export function PredictView({
           <li>Up to {MAX_POINTS} a race</li>
         </ul>
       </div>
+
+      <OpenVoteNudge initial={initialOpenVote} />
 
       <section aria-labelledby="next-race" className="flex flex-col gap-3">
         <SectionTitle id="next-race">Next race</SectionTitle>
@@ -107,17 +113,22 @@ export function PredictView({
   );
 }
 
-/** The current time, refreshed every 30 s; null during the server render. */
-function useNow(): Date | null {
-  const minute = useSyncExternalStore(
-    (onChange) => {
-      const id = setInterval(onChange, 30_000);
-      return () => clearInterval(id);
-    },
-    () => Math.floor(Date.now() / 30_000),
-    () => null,
+/** While a race's fan verdict is open (decision 0055), point to it from here. */
+function OpenVoteNudge({ initial }: { initial: OpenVoteResponse | null }) {
+  const vote = useOpenVote(initial);
+  const race = vote.data?.open;
+  if (!race) return null;
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-sm text-muted">
+        <span className="font-medium text-fg">Fan verdict is open</span> for the {race.name}: pick your driver of the
+        day and rate the race until {fmt.format(new Date(race.closes_at))}.
+      </p>
+      <Link href={`/races/${race.season}/${race.round}`} className="text-sm font-medium text-accent hover:underline">
+        Vote<span className="sr-only"> on the {race.name}</span>
+      </Link>
+    </Card>
   );
-  return minute === null ? null : new Date(minute * 30_000);
 }
 
 function OpenRaceCard({ race }: { race: OpenRace }) {

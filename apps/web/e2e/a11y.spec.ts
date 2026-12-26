@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { SHOWCASE, showcaseHref } from "../lib/showcase";
+import { CLOSED_AT, CLOSED_VERDICT, mockVerdict, OPEN_AT, OPEN_VERDICT } from "./verdictMocks";
 
 /**
  * Accessibility checks with axe-core (decision 0042): every public page, light and dark,
@@ -56,6 +57,20 @@ for (const scheme of ["light", "dark"] as const) {
       test(`${name} has no serious accessibility violations (${scheme})`, async ({ page }) => {
         await page.goto(path);
         await page.waitForLoadState("networkidle");
+        expect(await axe(page)).toEqual([]);
+      });
+    }
+
+    // Why: the fan verdict cards (decision 0055) only appear around a race, so the page list
+    // above never sees them; the open and closed states are checked with a mocked API.
+    for (const [state, verdict, at] of [
+      ["open", OPEN_VERDICT, OPEN_AT],
+      ["closed", CLOSED_VERDICT, CLOSED_AT],
+    ] as const) {
+      test(`fan verdict ${state} has no serious accessibility violations (${scheme})`, async ({ page }) => {
+        await mockVerdict(page, verdict, at);
+        await page.goto("/races/2024/16");
+        await page.locator("section[aria-labelledby=fan-verdict] .rounded-lg").first().waitFor();
         expect(await axe(page)).toEqual([]);
       });
     }

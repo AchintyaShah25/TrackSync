@@ -18,7 +18,8 @@ race pace box plots and teammate head-to-heads. It has a forecaster that
 replays a past race 500 times with the pit strategy you choose, and a chat assistant that
 answers rules, history and stats questions with sources. Everything works without an
 account; signing in (email magic link) lets you save views, set preferences and predict the
-podium for each race on a season leaderboard. There is also a browser racing game on the
+podium for each race on a season leaderboard. For three days after each race, signed-in fans
+also vote for the driver of the day and rate the race (from 2027). There is also a browser racing game on the
 real circuit shapes, against a ghost of the real pole lap, with time-trial leaderboards per
 circuit, race-week boards and a hall of fame.
 
@@ -59,7 +60,7 @@ flowchart LR
 
 ### Key design decisions
 
-There are 54 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
+There are 55 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
 the project most:
 
 - **Session data from OpenF1, not paid live timing** ([0004](docs/decisions/0004-session-data-from-openf1.md)).
@@ -95,7 +96,7 @@ the project most:
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
 | Database size | 136 MB of the 500 MB free tier (2008-2026) | 2026-12-20 |
-| Automated tests | 241 Python, 71 unit, 150 browser (axe checks included) | 2026-12-22 |
+| Automated tests | 250 Python, 77 unit, 166 browser (axe checks included) | 2026-12-26 |
 
 **Strategy forecaster.** A leave-one-race-out backtest (full results in
 [evals/racemodel/results.md](evals/racemodel/results.md)): settings were tuned on 22 dry

@@ -37,6 +37,9 @@ export default defineConfig({
       // A placeholder Supabase project so the guest sign-in UI renders; tests never call it.
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:9",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-placeholder",
+      // Fan verdict (decision 0055): treat 2024 fixture races as after the launch, so a test
+      // can set the browser clock just after one and see the voting card.
+      NEXT_PUBLIC_VOTES_LAUNCHED: "2024-01-01T00:00:00Z",
     },
   },
 });

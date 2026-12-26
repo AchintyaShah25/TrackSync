@@ -95,6 +95,9 @@ Predictions (public): `GET /predictions/open`, `/predictions/leaderboard/{season
 Game (public): `GET /game/circuits`, `/game/circuits/{id}`, `/game/circuits/{id}/boards`,
 `/game/hall-of-fame`. Authenticated: `POST /me/laps`, `GET /me/laps`.
 
+Fan verdict (public): `GET /events/{id}/verdict`, `/votes/open`, `/seasons/{y}/ratings`.
+Authenticated: `GET/PUT /me/votes/{event_id}`.
+
 ## 5. Milestones
 
 Each milestone ends deployed and working, with its decision records and test log
@@ -226,6 +229,10 @@ Free-tier limits change often; re-check provider pricing pages before each miles
 - [x] Extra charts: lap time distribution, teammate head-to-head (decision 0051): a race
   pace box plot on the Laps tab and teammate battles on each season page, for every season
   from 2008. Built 2026-12-21
+- [x] Fan verdict (decision 0055), chosen over a free-text community chat: a driver of the
+  day vote and a 1-5 race rating per signed-in fan, open from 2 h to 72 h after lights out;
+  the split shows after you vote and to everyone at close; a season "Fan ratings" chart.
+  Opens with the first 2027 race. Built 2026-12-26
 
 ## 9. Open decisions
 

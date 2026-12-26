@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { CLOSED_AT, CLOSED_VERDICT, mockVerdict, OPEN_AT, OPEN_VERDICT } from "./verdictMocks";
+
 /**
  * Collect JS errors and failed requests during a test. Next prefetches linked race pages in
  * the background (`_rsc` requests); in fixture mode non-showcase races have no snapshot and
@@ -210,6 +212,48 @@ for (const scheme of ["light", "dark"] as const) {
       expect(errors).toEqual([]);
     });
 
+    // Why: the fan verdict (decision 0055) appears only around a race's window; while it is
+    // open a signed-out fan sees the voter count and a sign-in link, but not the split.
+    test(`fan verdict invites votes after the race (${scheme})`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await mockVerdict(page, OPEN_VERDICT, OPEN_AT);
+      await page.goto("/races/2024/16");
+      const card = page.locator("section[aria-labelledby=fan-verdict]");
+      await expect(card.getByRole("heading", { name: "Fan verdict" })).toBeVisible();
+      await expect(card.getByText("7 fans have voted")).toBeVisible();
+      await expect(card.getByText(/Voting closes .*\(in 2 d 21 h\)/)).toBeVisible();
+      await expect(card.getByRole("link", { name: "Sign in to vote" })).toHaveAttribute(
+        "href",
+        "/login?next=%2Fraces%2F2024%2F16",
+      );
+      await expect(card.getByRole("heading", { name: /so far/ })).toHaveCount(0);
+      await noHorizontalOverflow(page);
+      await shot(page, "verdict-open", scheme);
+      expect(errors).toEqual([]);
+    });
+
+    // Why: once voting closes everyone sees the driver of the day and the rating, drawn
+    // from the totals; this is the feature's lasting record on the race page.
+    test(`fan verdict shows the final result (${scheme})`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await mockVerdict(page, CLOSED_VERDICT, CLOSED_AT);
+      await page.goto("/races/2024/16");
+      const card = page.locator("section[aria-labelledby=fan-verdict]");
+      await expect(card.getByText("20 fans voted")).toBeVisible();
+      await expect(card.getByText("Charles Leclerc (55%)")).toBeVisible();
+      await expect(card.locator("figure[aria-label^='Driver of the day votes']")).toHaveAttribute(
+        "aria-label",
+        /Charles Leclerc 55%, Oscar Piastri 30%, Lando Norris 15%/,
+      );
+      // Three drivers, plus four star bars: nobody gave one star, and an empty bar draws nothing.
+      expect(await card.locator(".recharts-bar-rectangle").count()).toBe(3 + 4);
+      await expect(card.getByText("4.2", { exact: true })).toBeVisible();
+      await expect(card.getByText("/ 5 from 18 ratings")).toBeVisible();
+      await noHorizontalOverflow(page);
+      await shot(page, "verdict-closed", scheme);
+      expect(errors).toEqual([]);
+    });
+
     // Why: the racing game (decision 0054) must list every playable circuit and drive with
     // the keyboard (or touch on phones) from build-time track data, with the API asleep.
     test(`racing game lists circuits and drives (${scheme})`, async ({ page }) => {
@@ -277,6 +321,8 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto("/races/2024/16");
       await expect(page.getByRole("heading", { name: "Race" })).toBeVisible();
       expect(await page.locator("table").first().locator("tbody tr").count()).toBeGreaterThanOrEqual(19);
+      // Long after its window, a race page shows no fan verdict and makes no call for it.
+      await expect(page.locator("section[aria-labelledby=fan-verdict]")).toHaveCount(0);
       await noHorizontalOverflow(page);
       await shot(page, "results", scheme);
       await page.goto("/seasons/2024");

@@ -151,6 +151,11 @@ decision 0052) and the prediction leaderboard (`/predict`, moderated nicknames; 
 The racing game with time trials (`/play`, decision 0054) is built (2026-12-22): every v2
 backlog item is done. Its `time_trials` migration, like the predictions one, must reach
 production (`supabase login`, then `db push --remote=<ref>`) before the API deploy.
+The fan verdict (driver of the day vote + 1-5 race rating, 2-72 h after lights out; decision
+0055, chosen over a free-text community chat) is built (2026-12-26) and opens with the first
+2027 race. Its `race_votes` migration must reach production before the API deploy too; from
+this network the CLI push fails on IPv6, so use the Supabase SQL Editor (wrap the file in
+`begin`/`commit` and insert its row into `supabase_migrations.schema_migrations`).
 Seasons 2008-2022 (decisions 0039, 0045, 0046) are built, deployed and backfilled in production
 (done 2026-12-20: seven ETL runs, database 136 MB of 500). To reload or extend old seasons,
 use the ETL workflow's `seasons` input (one run at a time, ~5 h each, newest first,

@@ -549,3 +549,76 @@ export interface HallOfFameEntry {
   nickname: string;
   lap_ms: number;
 }
+
+// Fan verdict (services/api/app/schemas/votes.py, decision 0055).
+export type VoteStatus = "none" | "upcoming" | "open" | "closed";
+
+export interface VoteIn {
+  dotd: string | null;
+  rating: number | null;
+}
+
+export interface DotdShare {
+  driver: DriverRef;
+  votes: number;
+  share: number;
+  rank: number;
+}
+
+export interface RatingSummary {
+  average: number | null;
+  votes: number;
+  histogram: number[];
+}
+
+export interface VoteSplit {
+  voters: number;
+  dotd: DotdShare[];
+  rating: RatingSummary;
+}
+
+export interface Verdict {
+  event_id: number;
+  status: VoteStatus;
+  opens_at: string | null;
+  closes_at: string | null;
+  voters: number;
+  candidates: DriverRef[];
+  split: VoteSplit | null;
+}
+
+export interface MyVote {
+  event_id: number;
+  status: VoteStatus;
+  closes_at: string | null;
+  dotd: string | null;
+  rating: number | null;
+  split: VoteSplit | null;
+}
+
+export interface OpenVote {
+  event_id: number;
+  season: number;
+  round: number;
+  name: string;
+  closes_at: string;
+}
+
+export interface OpenVoteResponse {
+  open: OpenVote | null;
+}
+
+export interface SeasonRating {
+  event_id: number;
+  round: number;
+  name: string;
+  average: number | null;
+  ratings: number;
+  voters: number;
+  dotd: DriverRef[];
+}
+
+export interface SeasonRatings {
+  season: number;
+  races: SeasonRating[];
+}

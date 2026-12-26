@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { SeasonRatingsChart } from "@/components/charts/SeasonRatingsChart";
 import { StandingsTables } from "@/components/race/StandingsTables";
 import { TeammateBattles } from "@/components/race/TeammateBattles";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -10,9 +11,10 @@ import { SectionTitle } from "@/components/ui/Card";
 import { cn } from "@/components/ui/cn";
 import { paths } from "@/lib/api/client";
 import { serverGetOrNull } from "@/lib/api/server";
-import type { EventSummary, StandingsResponse, TeammatesResponse } from "@/lib/api/types";
+import type { EventSummary, SeasonRatings, StandingsResponse, TeammatesResponse } from "@/lib/api/types";
 import { FIRST_SEASON, loadSeasons } from "@/lib/seasons";
 import { DETAILED_FIRST_SEASON, PITS_FIRST_SEASON } from "@/lib/raceViews";
+import { VOTES_FIRST_SEASON } from "@/lib/votes";
 
 export const revalidate = 86400;
 
@@ -35,11 +37,15 @@ export default async function SeasonPage({ params }: PageProps<"/seasons/[year]"
   // list: when /seasons can't be read it falls back to 2023-2026, and a brief refusal then
   // became a 404 for 2008 that Vercel cached for a day (decision 0047). A failed request
   // throws instead, which shows the error page and is not cached.
-  const [events, standings, teammates, listed] = await Promise.all([
+  const [events, standings, teammates, listed, ratings] = await Promise.all([
     serverGetOrNull<EventSummary[]>(paths.events(year)),
     serverGetOrNull<StandingsResponse>(paths.standings(year)),
     serverGetOrNull<TeammatesResponse>(paths.teammates(year)),
     loadSeasons(),
+    // Fan ratings (decision 0055) exist from 2027; an optional section, so a failure hides it.
+    year >= VOTES_FIRST_SEASON
+      ? serverGetOrNull<SeasonRatings>(paths.seasonRatings(year)).catch(() => null)
+      : Promise.resolve(null),
   ]);
   if (!events) notFound();
   const SEASONS = listed.includes(year) ? listed : [...listed, year].sort((a, b) => b - a);
@@ -124,6 +130,13 @@ export default async function SeasonPage({ params }: PageProps<"/seasons/[year]"
           <Suspense fallback={<Skeleton className="h-[320px]" label="Loading teammate battles" />}>
             <TeammateBattles data={teammates} />
           </Suspense>
+        </section>
+      )}
+
+      {ratings && ratings.races.some((r) => r.average !== null) && (
+        <section aria-labelledby="fan-ratings" className="flex flex-col gap-3">
+          <SectionTitle id="fan-ratings">Fan ratings</SectionTitle>
+          <SeasonRatingsChart races={ratings.races} season={year} />
         </section>
       )}
     </div>
