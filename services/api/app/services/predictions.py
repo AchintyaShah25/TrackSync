@@ -15,7 +15,6 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from ..auth import User
-from ..schemas.common import DriverRef
 from ..schemas.predictions import (
     POINTS_EXACT,
     POINTS_FASTEST,
@@ -32,7 +31,7 @@ from ..schemas.predictions import (
     Score,
 )
 from . import nicknames
-from .common import event_drivers
+from .common import entry_list
 
 LEADERBOARD_SIZE = 100
 
@@ -67,36 +66,7 @@ def rank_rows(totals: dict[str, tuple[int, int, int]]) -> list[tuple[int, str, i
     return out
 
 
-# ---------------------------------------------------------------- open race and entry list
-
-
-async def _entry_list(
-    conn: AsyncConnection, season: int, before: datetime
-) -> tuple[list[DriverRef], str | None]:
-    """Drivers of the latest raced event before `before`: this season's if any, else the
-    previous season's last race (with a note that the line-up may change)."""
-    row = (
-        await conn.execute(
-            text(
-                """
-                select e.id, e.season from events e
-                where e.race_start_utc < :before
-                  and exists (select 1 from results r where r.event_id = e.id and r.session = 'R')
-                order by e.race_start_utc desc limit 1
-                """
-            ),
-            {"before": before},
-        )
-    ).first()
-    if row is None:
-        return [], None
-    drivers = sorted(
-        (await event_drivers(conn, row.id)).values(), key=lambda d: (d.team_name or "", d.code)
-    )
-    note = None
-    if row.season != season:
-        note = f"Drivers from the last {row.season} race; {season} line-ups may differ."
-    return drivers, note
+# ---------------------------------------------------------------- open race
 
 
 async def open_race(conn: AsyncConnection, now: datetime | None = None) -> OpenResponse:
@@ -115,7 +85,7 @@ async def open_race(conn: AsyncConnection, now: datetime | None = None) -> OpenR
     ).first()
     if ev is None:
         return OpenResponse(open=None, reason="off-season")
-    drivers, note = await _entry_list(conn, ev.season, ev.race_start_utc)
+    drivers, note = await entry_list(conn, ev.season, ev.race_start_utc)
     return OpenResponse(
         open=OpenRace(
             event_id=ev.id, season=ev.season, round=ev.round, name=ev.name,
@@ -307,7 +277,7 @@ async def put_prediction(
             raise PredictionError(409, "Predictions for this race are closed.")
         if await _player(conn, user.id) is None:
             raise PredictionError(409, "Choose a nickname before predicting.")
-        drivers, _ = await _entry_list(conn, ev.season, ev.race_start_utc)
+        drivers, _ = await entry_list(conn, ev.season, ev.race_start_utc)
     allowed = {d.id for d in drivers}
     unknown = sorted({pick.p1, pick.p2, pick.p3, pick.fastest_lap} - allowed)
     if unknown:

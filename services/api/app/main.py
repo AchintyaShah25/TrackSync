@@ -24,6 +24,7 @@ from .routers import (
     seasons,
     standings,
     strategy,
+    votes,
 )
 from .services.chat.limits import ChatLimiter
 
@@ -55,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.chat_limiter = ChatLimiter.from_settings(settings)
     app.state.prediction_limiter = predictions.write_limiter()
     app.state.lap_limiter = game.lap_limiter()
+    app.state.vote_limiter = votes.vote_limiter()
     # Order matters: request logging innermost (its 500s still get CORS headers), CORS outermost.
     install_request_logging(app, settings.slow_request_ms)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
@@ -76,6 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         me,
         predictions,
         game,
+        votes,
     ):
         app.include_router(module.router)
     return app

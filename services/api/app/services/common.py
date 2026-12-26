@@ -1,5 +1,7 @@
 """Shared query fragments."""
 
+from datetime import datetime
+
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -48,3 +50,32 @@ def ahead(pa: int | None, pb: int | None) -> int:
     if pb is None or (pa is not None and pa < pb):
         return 1
     return -1
+
+
+async def entry_list(
+    conn: AsyncConnection, season: int, before: datetime
+) -> tuple[list[DriverRef], str | None]:
+    """Drivers of the latest raced event before `before`: this season's if any, else the
+    previous season's last race (with a note that the line-up may change)."""
+    row = (
+        await conn.execute(
+            text(
+                """
+                select e.id, e.season from events e
+                where e.race_start_utc < :before
+                  and exists (select 1 from results r where r.event_id = e.id and r.session = 'R')
+                order by e.race_start_utc desc limit 1
+                """
+            ),
+            {"before": before},
+        )
+    ).first()
+    if row is None:
+        return [], None
+    drivers = sorted(
+        (await event_drivers(conn, row.id)).values(), key=lambda d: (d.team_name or "", d.code)
+    )
+    note = None
+    if row.season != season:
+        note = f"Drivers from the last {row.season} race; {season} line-ups may differ."
+    return drivers, note
