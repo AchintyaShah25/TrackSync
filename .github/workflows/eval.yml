@@ -37,7 +37,8 @@ jobs:
           echo "::add-mask::${user}"
           echo "::add-mask::${host}"
           # Project ref alone (the part after "postgres." in the pooler username).
-          if [[ "$user" == *.* ]]; then echo "::add-mask::${user#*.}"; fi      - uses: actions/checkout@v7
+          if [[ "$user" == *.* ]]; then echo "::add-mask::${user#*.}"; fi
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.3
         with:
           version: "0.11.18"
