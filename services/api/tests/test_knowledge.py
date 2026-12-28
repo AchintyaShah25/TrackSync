@@ -77,7 +77,7 @@ async def test_source_filter_finds_far_chunks(conn):
 
     Why: the chat filters rules questions to FIA documents. An HNSW scan returns only about
     ef_search neighbours before the filter runs, so with FIA at ~8% of production chunks the
-    vector half came back nearly empty and rules retrieval fell from 76% to 53%.
+    vector half would come back nearly empty whenever the planner picked the index.
     """
     hits = await knowledge.search(conn, QUESTION, QUERY, k=5, source="fia")
     assert [h.source for h in hits] == ["fia"] * 3

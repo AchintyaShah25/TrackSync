@@ -278,10 +278,12 @@ def test_embedder_skips_other_bad_requests():
 
 
 def test_run_fails_when_embedding_was_tried_and_nothing_stored():
-    """Requests made + 0 embedded fails the run, unless the daily quota explains it.
+    """Requests made + 0 embedded fails the run, unless the daily quota explains it; so does
+    any document refused for a non-quota reason.
 
     Why: a second net under the invalid-key check, for any failure that only logs a warning;
-    a quota-limited day (decision 0034) is normal and must stay green.
+    a quota-limited day (decision 0034) is normal and must stay green, but a refused document
+    would otherwise stay text-only behind a green tick every day (decision 0056).
     """
     emb = CountingEmbedder()
     emb.requests_made = 3
@@ -293,6 +295,11 @@ def test_run_fails_when_embedding_was_tried_and_nothing_stored():
     check_embedding_outcome(Counter(rag_embedded=40), emb)  # something stored: fine
     emb.requests_made = 0
     check_embedding_outcome(Counter(rag_embedded=0), emb)  # nothing to embed: fine
+    emb.requests_made = 3
+    with pytest.raises(RuntimeError, match="could not be embedded"):
+        # Others embedded, but one document was refused for a non-quota reason.
+        check_embedding_outcome(Counter(rag_embedded=40, rag_embed_failed=1), emb)
+    check_embedding_outcome(Counter(rag_embedded=40, rag_deferred=1), emb)  # quota: fine
 
 
 @pytest.mark.db
@@ -312,6 +319,53 @@ def test_store_documents_defers_unembedded_documents_when_quota_is_gone(rag_engi
     finally:  # other tests in this module count documents
         with rag_engine.begin() as conn:
             conn.execute(text("delete from rag_documents where source_key = 'fia:defer-test'"))
+
+
+class QuotaRunsOutEmbedder:
+    """Gemini's daily quota ends part-way through this document: embed sets `exhausted`
+    and returns None, as Embedder does on a per-day 429 in a later batch."""
+
+    def __init__(self):
+        self.exhausted = False
+        self.enabled = True
+        self.requests_made = 0
+
+    def embed(self, texts, titles):
+        self.exhausted = True
+        return None
+
+
+@pytest.mark.db
+def test_store_documents_counts_a_quota_cut_off_mid_document_as_deferred(rag_engine):
+    """A document whose embedding stops part-way is counted as deferred, kept text-only
+    (hash 'pending'), and embedded by the next run.
+
+    Why: on 2026-12-27 the quota ran out inside the 393-chunk Sporting Regulations; the run
+    counted it as stored, reported nothing deferred, and rules retrieval ran on Section A
+    vectors alone (53% instead of 82%+) without anything flagging it.
+    """
+    doc = _doc("Parc ferme conditions apply after qualifying. " * 10)
+    doc = Document(doc.source, "fia:cutoff-test", doc.title, doc.url, doc.sections, season=2026)
+    try:
+        counts = store_documents(rag_engine, [doc], QuotaRunsOutEmbedder())
+        assert counts["rag_deferred"] == 1 and counts["rag_embedded"] == 0
+        with rag_engine.connect() as conn:
+            row = conn.execute(
+                text(
+                    "select d.content_hash, count(c.id), count(c.embedding) from rag_documents d "
+                    "join rag_chunks c on c.document_id = d.id "
+                    "where d.source_key = 'fia:cutoff-test' group by d.content_hash"
+                )
+            ).one()
+        assert row[0] == "pending" and row[1] > 0 and row[2] == 0  # text searchable, no vectors
+        # The same quota cut-off again leaves the stored text alone and still counts it.
+        again = store_documents(rag_engine, [doc], QuotaRunsOutEmbedder())
+        assert again["rag_deferred"] == 1 and again["rag_documents"] == 0
+        # Next day, with quota: embedded.
+        assert store_documents(rag_engine, [doc], CountingEmbedder())["rag_embedded"] > 0
+    finally:  # other tests in this module count documents
+        with rag_engine.begin() as conn:
+            conn.execute(text("delete from rag_documents where source_key = 'fia:cutoff-test'"))
 
 
 @pytest.fixture(scope="module")

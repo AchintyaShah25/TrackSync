@@ -80,6 +80,13 @@ def check_embedding_outcome(counts: Counter, embedder: Embedder) -> None:
             f"{embedder.requests_made} embedding request(s) stored nothing; "
             "see the 'embedding failed' warnings above"
         )
+    if counts["rag_embed_failed"]:
+        # Gemini refused a batch for a reason other than the quota. Its document is stored
+        # text-only and every later run would hit the same error, so say so (decision 0056).
+        raise RuntimeError(
+            f"{counts['rag_embed_failed']} document(s) could not be embedded; "
+            "see the 'embedding failed' warnings above"
+        )
 
 
 def _safe(fn):

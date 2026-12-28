@@ -68,11 +68,12 @@ def store_documents(engine: Engine, docs: list[Document], embedder: Embedder) ->
         if up_to_date:
             counts["rag_unchanged"] += 1
             continue
-        if (
-            getattr(embedder, "exhausted", False)
-            and existing is not None
-            and (existing.content_hash in (doc.content_hash, "pending") and existing.chunks > 0)
-        ):
+        text_stored = (
+            existing is not None
+            and existing.content_hash in (doc.content_hash, "pending")
+            and existing.chunks > 0
+        )
+        if getattr(embedder, "exhausted", False) and text_stored:
             # Quota gone for today: rewriting an unembedded document without vectors would
             # gain nothing. The next run embeds it.
             counts["rag_deferred"] += 1
@@ -80,6 +81,16 @@ def store_documents(engine: Engine, docs: list[Document], embedder: Embedder) ->
         vectors = embedder.embed(
             [c.content for c in chunks], [f"{doc.title} — {c.section}" for c in chunks]
         )
+        if vectors is None and embedder.enabled:
+            # Embedding was tried and did not finish: the quota ran out part-way (a 393-chunk
+            # regulation spans four batches) or Gemini refused a batch. Count it, so the run
+            # summary never reads as complete while chunks lack vectors (decision 0056).
+            if getattr(embedder, "exhausted", False):
+                counts["rag_deferred"] += 1
+            else:
+                counts["rag_embed_failed"] += 1
+            if text_stored:
+                continue  # its text is already searchable; the next run embeds it
         with engine.begin() as conn:
             doc_id = conn.execute(
                 UPSERT_DOC_SQL,

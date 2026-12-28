@@ -60,4 +60,4 @@ write a new record that supersedes the old one.
 | 0053 | Prediction leaderboard: API-only writes, scores computed on read, moderated nicknames | Accepted | 2026-12-21 |
 | 0054 | Racing game and time trials: real circuits in metres, shared arcade physics, a pole-lap ghost, plausibility-checked boards | Accepted | 2026-12-22 |
 | 0055 | Fan verdict: a driver of the day vote and race rating instead of a community chat | Accepted | 2026-12-26 |
-| 0056 | Exact vector search when the chat filters by source (HNSW post-filtering starved rules retrieval) | Accepted | 2026-12-28 |
+| 0056 | Count embedding cut-offs as unfinished (an unembedded Sporting Regulations starved rules retrieval), and search filtered sources exactly | Accepted | 2026-12-28 |

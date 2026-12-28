@@ -76,9 +76,9 @@ def _vector_part(*, filtered: bool) -> str:
 
     Unfiltered, the HNSW index answers. With a source filter the search is exact instead
     (decision 0056): an HNSW scan returns only about `hnsw.ef_search` (40) neighbours and the
-    filter runs afterwards, so a source holding ~8% of the chunks (FIA) came back nearly
-    empty. The materialized CTE keeps the planner off the index; one source is small
-    (FIA ~700 chunks), so computing every distance costs a few milliseconds.
+    filter runs afterwards, so if the planner chose the index, a source holding ~8% of the
+    chunks (FIA) would come back nearly empty. The materialized CTE keeps the planner off
+    the index; one source is small (FIA ~700 chunks), so every distance costs a few ms.
     """
     dist = "e.embedding <=> cast(:emb as extensions.vector)"
     if filtered:
