@@ -57,16 +57,23 @@ jobs:
         id: checks
         env:
           FORCE_FAIL: ${{ inputs.force_fail }}
+        # GitHub runs steps with `bash -e`: turn that off so a failing check is recorded,
+        # not fatal. The outputs are strings on purpose: a missing output is null, and
+        # expressions coerce null and '0' to the same number.
         run: |
-          set -uo pipefail
+          set +e
           args=(--report docs/health.md)
           if [ "$FORCE_FAIL" = "true" ]; then args+=(--force-fail); fi
           uv run --frozen --no-dev --package tracksync-etl python -m tracksync_etl.health "${args[@]}"
-          echo "code=$?" >> "$GITHUB_OUTPUT"
+          code=$?
+          echo "exit code $code"
+          if [ "$code" -eq 0 ]; then echo "failed=false" >> "$GITHUB_OUTPUT"; else echo "failed=true" >> "$GITHUB_OUTPUT"; fi
+          if [ -s docs/health.md ]; then echo "report=true" >> "$GITHUB_OUTPUT"; fi
+          exit 0
       # Always commit, failures included: the report shows them, and the commit is the
       # keep-alive. Pushes made with GITHUB_TOKEN start no other workflows.
       - name: Commit report
-        if: always() && steps.checks.outputs.code != ''
+        if: always() && steps.checks.outputs.report == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -76,20 +83,24 @@ jobs:
           git pull --rebase --quiet origin main
           git push origin HEAD:main
       - name: Open or update the health issue
-        if: always() && steps.checks.outputs.code != '0' && steps.checks.outputs.code != ''
+        if: always() && steps.checks.outputs.failed == 'true'
+        env:
+          HAS_REPORT: ${{ steps.checks.outputs.report }}
         run: |
           set -euo pipefail
+          body=docs/health.md
+          if [ "$HAS_REPORT" != "true" ]; then
+            body=$(mktemp); echo "The health check crashed before writing a report; see the run log." > "$body"
+          fi
           gh label create health --color B60205 --description "Monthly health check failures" 2>/dev/null || true
           open=$(gh issue list --label health --state open --json number -q '.[0].number')
           if [ -n "$open" ]; then
-            gh issue comment "$open" --body-file docs/health.md
+            gh issue comment "$open" --body-file "$body"
           else
-            gh issue create --label health --title "Health check failed $(date -u +%Y-%m-%d)" --body-file docs/health.md
+            gh issue create --label health --title "Health check failed $(date -u +%Y-%m-%d)" --body-file "$body"
           fi
       - name: Fail the run when a check failed
-        if: always() && steps.checks.outputs.code != '0'
-        env:
-          CODE: ${{ steps.checks.outputs.code }}
+        if: always() && steps.checks.outputs.failed != 'false'
         run: |
-          echo "health check exit code: ${CODE:-missing}"
+          echo "a health check failed (or the checks did not run); see the report above"
           exit 1
