@@ -20,8 +20,9 @@ answers rules, history and stats questions with sources. Everything works withou
 account; signing in (email magic link) lets you save views, set preferences and predict the
 podium for each race on a season leaderboard. For three days after each race, signed-in fans
 also vote for the driver of the day and rate the race (from 2027). There is also a browser racing game on the
-real circuit shapes, against a ghost of the real pole lap, with time-trial leaderboards per
-circuit, race-week boards and a hall of fame.
+real circuit shapes, against a ghost of the real pole lap (the view turns with the car, with
+brake boards before each corner), with time-trial leaderboards per circuit, race-week boards
+and a hall of fame.
 
 TrackSync is an unofficial fan project, not affiliated with Formula 1, the FIA, or any team.
 
@@ -60,7 +61,7 @@ flowchart LR
 
 ### Key design decisions
 
-There are 57 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
+There are 58 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
 the project most:
 
 - **Session data from OpenF1, not paid live timing** ([0004](docs/decisions/0004-session-data-from-openf1.md)).
@@ -96,7 +97,7 @@ the project most:
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
 | Database size | 136 MB of the 500 MB free tier (2008-2026) | 2026-12-20 |
-| Automated tests | 272 Python, 77 unit, 166 browser (axe checks included) | 2026-12-28 |
+| Automated tests | 274 Python, 86 unit, 166 browser (axe checks included) | 2026-12-28 |
 | Production health | checked monthly: API, web, chat, database, embeddings, results, workflows | [docs/health.md](docs/health.md) |
 
 **Strategy forecaster.** A leave-one-race-out backtest (full results in

@@ -490,6 +490,12 @@ export interface GameTrack {
   corners: { number: number; letter: string; x: number; y: number }[];
   physics: GamePhysics;
   ideal_lap_ms: number;
+  brake_points?: BrakePoint[]; // decision 0058; absent from older API builds
+}
+
+export interface BrakePoint {
+  distance_m: number; // from the start line, in driving order
+  side: "left" | "right"; // the outside of the corner, relative to travel
 }
 
 // Time trials (decision 0054).

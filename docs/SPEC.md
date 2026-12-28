@@ -218,6 +218,10 @@ Free-tier limits change often; re-check provider pricing pages before each miles
   plausible segment times, rate limits), freezing when the race ends, hall of fame
   (decision 0054 follow-up): all-time boards per circuit plus race-week boards; floors from
   the game's own best possible lap. Built 2026-12-22
+- [x] Game handling v2 (decision 0058): steering relative to grip (held keys hold fast
+  corners, taps are small), more lock for hairpins and a friction circle, a car-up camera,
+  brake boards from the ideal lap (`brake_points` on the track response) and corner kerbs,
+  a touch drag pad, and physics version 2 (more traction, less drag). Built 2026-12-28
 - [x] Race replay animation on the track map (decision 0052): a Replay tab for 2023+ races;
   cars placed from lap times along the race's fastest lap, timing tower, safety-car badge.
   Built 2026-12-21
