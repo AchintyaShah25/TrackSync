@@ -1,6 +1,6 @@
 # Health check
 
-Last checked 2026-12-28 09:17 UTC. **1 problem**.
+Last checked 2026-12-28 09:18 UTC. **All checks passed**.
 
 Generated monthly by [.github/workflows/health.yml](../.github/workflows/health.yml)
 ([decision 0057](decisions/0057-monthly-health-check.md)); a failure opens an issue
@@ -16,4 +16,3 @@ labelled `health`.
 | Knowledge base | OK | all 8,869 chunks embedded |
 | Results freshness | OK | latest past race loaded: 2026 Abu Dhabi Grand Prix |
 | GitHub workflows | OK | 4 active; last scheduled ETL run succeeded 2026-12-27 |
-| Forced failure | FAIL | --force-fail (testing the issue path) |
