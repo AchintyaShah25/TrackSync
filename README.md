@@ -90,9 +90,9 @@ the project most:
 | Metric | Result | Measured |
 | --- | --- | --- |
 | Forecaster lap-time error (16 held-out dry races) | **0.82 s** vs 1.22 s for constant pace | `make eval` |
-| Chat: right source in the top 5 (rules, history) | **84%** (target 70%) | 2026-11-15 |
-| Chat: stats answers that used the stats tool | **100%** (target 95%) | 2026-11-15 |
-| Chat: answers with the expected facts | **96%** of 51 answered | 2026-11-15 |
+| Chat: right source in the top 5 (rules, history) | **76%** (target 70%) | 2026-12-27, production |
+| Chat: stats answers that used the stats tool | **100%** (target 95%) | 2026-12-27, production |
+| Chat: answers with the expected facts | **94%** of 66 answered | 2026-12-27, production |
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
 | Database size | 136 MB of the 500 MB free tier (2008-2026) | 2026-12-20 |
@@ -112,10 +112,13 @@ Its limits are documented in [decision 0021](docs/decisions/0021-race-simulator-
 rivals keep their real race times, cars do not bunch up behind a safety car, and there is
 no traffic model.
 
-**Chat assistant.** A 52-question golden set ([evals/chat](evals/chat/results.md)) measures
-retrieval hit@5, whether stats questions used the stats tool, and answer correctness by
-key facts (run with Groq `openai/gpt-oss-120b`). Gemini's free tier embeds 1,000 texts a
-day, so the 5,500-chunk knowledge base backfills over a few days
+**Chat assistant.** A 66-question golden set ([evals/chat](evals/chat/results.md)), 14 of
+them on seasons 2008-2022, measures retrieval hit@5, whether stats questions used the
+stats tool, and answer correctness by key facts (run against production with Groq
+`openai/gpt-oss-120b`). Every rules answer was correct, but rules retrieval (the expected
+FIA article in the top 5) fell from 76% to 53% once the knowledge base grew from 982 to
+8,476 embedded chunks; a fix is being planned. Gemini's free tier embeds 1,000 texts a
+day, so the knowledge base backfills over several days
 ([decision 0034](docs/decisions/0034-gemini-daily-embedding-quota.md)): production through
 a daily GitHub Actions run, locally with `make rag-backfill`
 ([decision 0037](docs/decisions/0037-embedding-backfill-schedule.md)).

@@ -13,11 +13,11 @@ export const METRICS = {
     e2e: 166, // Playwright: desktop + mobile, light + dark, including axe checks
   },
   chat: {
-    asOf: "2026-11-15",
-    questions: 52,
-    retrievalHitAt5: 84, // %, rules + history questions
+    asOf: "2026-12-27", // run against production (8,476 embedded chunks)
+    questions: 66,
+    retrievalHitAt5: 76, // %, rules + history questions
     statsToolCompliance: 100, // %, stats answers that used query_stats
-    correctness: 96, // %, key facts, of the 51 answered
+    correctness: 94, // %, key facts, of the 66 answered
   },
   forecaster: {
     heldOutRaces: 16, // dry 2026 races, leave-one-race-out
