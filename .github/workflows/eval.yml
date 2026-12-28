@@ -9,6 +9,10 @@ on:
         description: "Also run the full agent (uses LLM quota)"
         type: boolean
         default: true
+      diagnose:
+        description: "Instead: rank each retrieval half alone for rules questions (no LLM)"
+        type: boolean
+        default: false
 
 concurrency:
   group: eval
@@ -49,9 +53,13 @@ jobs:
       - name: Run evals
         env:
           WITH_AGENT: ${{ inputs.agent }}
+          DIAGNOSE: ${{ inputs.diagnose }}
         run: |
           set -euo pipefail
-          if [ "$WITH_AGENT" = "true" ]; then
+          if [ "$DIAGNOSE" = "true" ]; then
+            # Why retrieval misses (decision 0056); writes evals/chat/diagnose.md only.
+            uv run --frozen --package tracksync-api python evals/chat/run_eval.py --diagnose --only rules
+          elif [ "$WITH_AGENT" = "true" ]; then
             # 10 s between questions so Groq's per-minute token limit does not push answers
             # onto fallback models; the score should measure answers (decision 0049).
             uv run --frozen --package tracksync-api python evals/chat/run_eval.py --agent --pause 10
@@ -66,3 +74,4 @@ jobs:
           path: |
             evals/chat/results.md
             evals/chat/results.json
+            evals/chat/diagnose.md

@@ -18,6 +18,8 @@ Usage (from the repo root; reads DATABASE_URL, GROQ_API_KEY, GEMINI_API_KEY):
   uv run --package tracksync-api python evals/chat/run_eval.py --check      # golden sanity
   uv run --package tracksync-api python evals/chat/run_eval.py              # retrieval only
   uv run --package tracksync-api python evals/chat/run_eval.py --agent      # + full agent
+  uv run --package tracksync-api python evals/chat/run_eval.py --diagnose --only rules
+                                         # each retrieval half ranked alone -> diagnose.md
 """
 
 from __future__ import annotations
@@ -33,6 +35,7 @@ import unicodedata
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import NamedTuple
 
 from app.config import Settings
 from app.llm import AllProvidersDown, build_chain, embed_query
@@ -97,6 +100,137 @@ async def check_golden(conn, golden: list[dict]) -> int:
     return problems
 
 
+class Row(NamedTuple):
+    title: str
+    section: str | None
+    source: str
+
+
+def _label(r: Row) -> str:
+    """Short name for a ranked chunk: the article number for FIA, the title otherwise."""
+    if r.source == "fia" and r.section:
+        return r.section.removeprefix("Article ").split(" ")[0]
+    return r.title[:40]
+
+
+def _first_hit(rows: list[Row], expect: dict) -> int | None:
+    return next((i for i, r in enumerate(rows, 1) if source_matches(r, expect)), None)
+
+
+async def diagnose(conn, golden: list[dict], api_key: str, unfiltered: bool) -> list[str]:
+    """Why retrieval misses (decision 0056): each half of the hybrid search ranked alone.
+
+    For every rules/history question: the full vector ranking (exact, within the same filter
+    the agent uses) and the full-text ranking, where the expected source first appears in
+    each, their top 5, and the fused top 5 that the agent actually gets.
+    """
+    total, df = await knowledge._document_frequencies(conn)
+    out = [
+        "# Retrieval diagnosis",
+        "",
+        f"Generated {datetime.now(UTC).isoformat(timespec='seconds')}",
+        "",
+    ]
+    summary = [
+        "| Question | Expects | Fused@5 | Vector rank | Text rank |",
+        "|---|---|---|---|---|",
+    ]
+    blocks: list[str] = []
+    counts = {"fused": 0, "vector": 0, "text": 0, "questions": 0, "embedded": 0, "matched": 0}
+    for g in golden:
+        if g["category"] == "stats":
+            continue
+        exp = g["expect_source"]
+        src = None if unfiltered else exp.get("source")
+        want = exp.get("section") or exp.get("title")
+        vec = await embed_query(g["question"], api_key)
+        params = {"source": src, "season": None}
+
+        vector: list[Row] = []
+        if vec is not None:
+            vector = [
+                Row(*r)
+                for r in await conn.execute(
+                    text(
+                        f"""
+                        with e as materialized (
+                          select d.title, c.section, d.source, c.embedding
+                          from rag_chunks c join rag_documents d on d.id = c.document_id
+                          where c.embedding is not null and {knowledge.FILTERS}
+                        )
+                        select title, section, source from e
+                        order by embedding <=> cast(:emb as extensions.vector)
+                        """
+                    ),
+                    {**params, "emb": str(vec)},
+                )
+            ]
+        lexemes = (
+            await conn.scalar(
+                text("select tsvector_to_array(to_tsvector('english', :q))"), {"q": g["question"]}
+            )
+        ) or []
+        tsq = knowledge.build_tsquery(list(lexemes), total, df)
+        full_text: list[Row] = []
+        if tsq is not None:
+            full_text = [
+                Row(*r)
+                for r in await conn.execute(
+                    text(
+                        f"""
+                        select d.title, c.section, d.source
+                        from rag_chunks c join rag_documents d on d.id = c.document_id
+                        where c.tsv @@ to_tsquery('simple', :tsq) and {knowledge.FILTERS}
+                        order by ts_rank_cd(c.tsv, to_tsquery('simple', :tsq)) desc
+                        """
+                    ),
+                    {**params, "tsq": tsq},
+                )
+            ]
+        fused = await knowledge.search(conn, g["question"], vec, k=5, source=src)
+        fused_hit = any(source_matches(h, exp) for h in fused)
+        v_rank, t_rank = _first_hit(vector, exp), _first_hit(full_text, exp)
+        counts["questions"] += 1
+        counts["fused"] += fused_hit
+        counts["embedded"] += vec is not None
+        counts["matched"] += tsq is not None
+        counts["vector"] += bool(v_rank and v_rank <= 5)
+        counts["text"] += bool(t_rank and t_rank <= 5)
+
+        def rank(r: int | None, n: int, ok: bool) -> str:
+            if not ok:
+                return "n/a"
+            return f"{r} of {n}" if r else f"absent of {n}"
+
+        v_cell = rank(v_rank, len(vector), vec is not None)
+        t_cell = rank(t_rank, len(full_text), tsq is not None)
+        summary.append(
+            f"| {g['id']} | {want} | {'hit' if fused_hit else 'MISS'} | {v_cell} | {t_cell} |"
+        )
+        blocks += [
+            f"### {g['id']}: {g['question']}",
+            f"- Expects {want}; fused {'hit' if fused_hit else 'MISS'}",
+            f"- Full-text query: `{tsq}`",
+            f"- Vector top 5: {', '.join(_label(r) for r in vector[:5]) or 'none'} "
+            f"(expected at {v_cell})",
+            f"- Text top 5: {', '.join(_label(r) for r in full_text[:5]) or 'none'} "
+            f"(expected at {t_cell})",
+            f"- Fused top 5: {', '.join(_label(Row(h.title, h.section, h.source)) for h in fused)}",
+            "",
+        ]
+
+    c = counts
+    out += [
+        f"Hit@5: fused {c['fused']}/{c['questions']}, vector alone {c['vector']}/{c['embedded']}"
+        f" embedded, full-text alone {c['text']}/{c['matched']} with a query.",
+        "",
+        *summary,
+        "",
+        *blocks,
+    ]
+    return out
+
+
 async def run(args) -> int:
     settings = Settings(
         database_url=os.environ.get(
@@ -117,6 +251,13 @@ async def run(args) -> int:
             problems = await check_golden(conn, golden)
             await engine.dispose()
             return 1 if problems else 0
+        if args.diagnose:
+            lines = await diagnose(conn, golden, settings.gemini_api_key, args.unfiltered)
+            await engine.dispose()
+            print("\n".join(lines))
+            if not args.dry:
+                (HERE / "diagnose.md").write_text("\n".join(lines) + "\n")
+            return 0
 
         # 1. Retrieval
         retrieval = {}
@@ -307,6 +448,9 @@ def main() -> int:
     p.add_argument("--attempts", type=int, default=6, help="tries per question when busy")
     p.add_argument(
         "--retry-errors", action="store_true", help="re-ask only questions unanswered last run"
+    )
+    p.add_argument(
+        "--diagnose", action="store_true", help="rank each retrieval half alone; no agent"
     )
     p.add_argument("--dry", action="store_true", help="print only; do not write results files")
     t0 = time.monotonic()
