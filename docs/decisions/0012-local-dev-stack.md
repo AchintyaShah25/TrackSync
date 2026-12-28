@@ -23,5 +23,5 @@ Migrations in `supabase/migrations` are the only schema source and are applied b
 ## Consequences
 - The local schema matches hosted Supabase exactly, including the `anon`/`authenticated`
   roles used by RLS.
-- Known issue: the CLI binds Postgres to `0.0.0.0:54322` with the default password, so it is
-  reachable from the local network while running. Stop it (`make down`) on untrusted networks.
+- The local stack is for development on this machine only; stop it with `make down` when it
+  isn't needed.

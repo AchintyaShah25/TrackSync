@@ -12,11 +12,6 @@ is a Milestone 3 task (SPEC §7), and the app never calls PostgREST. The extra c
 several GB of images and a few GB of RAM on a laptop, and they add start-up time and failure
 points without exercising any of our code.
 
-While verifying `docker compose up` end to end (2026-11-15) we also confirmed the known
-issue noted in 0012. The CLI publishes Postgres on all interfaces (`0.0.0.0:54322`), and
-the default password is reachable from the LAN IP. Neither `supabase/config.toml` nor the
-`db start`/`start` flags of CLI 3.1.0 can set a bind address.
-
 ## Options considered
 1. **Keep `supabase start`**: matches hosted Supabase fully, but it is heavy and unused until M3.
 2. **`supabase start -x <everything except Postgres>`**: works, but the exclude list is long
@@ -33,6 +28,4 @@ Option 3. When Supabase Auth is added in Milestone 3, `make up` switches back to
   through the containers, and hot reload picks up new and edited files.
 - Local Studio is not available by default; `pnpm exec supabase start` still works for
   anyone who wants it.
-- The LAN exposure of port 54322 remains. Machine-level fixes (Docker Desktop's default bind
-  address, or the macOS firewall) are outside the repo and left to the developer; the
-  README documents them. Stop the stack with `make down` on untrusted networks.
+- Stop the local stack with `make down` when it isn't needed.

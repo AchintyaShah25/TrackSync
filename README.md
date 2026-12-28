@@ -177,17 +177,6 @@ To run the app without Docker, use `make db-up`, then
 Decisions are recorded in [docs/decisions/](docs/decisions/README.md) and every test run in
 [docs/test-log/](docs/test-log/README.md). The plan is in [docs/SPEC.md](docs/SPEC.md).
 
-### Note: local Postgres is reachable from your network
-
-The Supabase CLI publishes Postgres on all interfaces (`0.0.0.0:54322`). It uses the default
-`postgres` password, so other devices on the same Wi-Fi can connect while it runs. The CLI
-has no option to change this ([decision 0017](docs/decisions/0017-make-up-starts-postgres-only.md)).
-Run `make down` on networks you don't trust, or fix it for your machine by doing one of these:
-
-- **Docker Desktop:** Settings → Docker Engine → add `"ip": "127.0.0.1"`. This makes every
-  published port default to localhost and affects all Docker projects.
-- **macOS firewall:** turn it on and block incoming connections.
-
 ## Data and licences
 
 - **Session data** (laps, stints, telemetry, positions, team colors) comes from
