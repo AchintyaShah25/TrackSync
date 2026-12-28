@@ -71,6 +71,34 @@ FILTERS = """
 """
 
 
+def _vector_part(*, filtered: bool) -> str:
+    """Nearest chunks by cosine distance, ranked 1..CANDIDATES.
+
+    Unfiltered, the HNSW index answers. With a source filter the search is exact instead
+    (decision 0056): an HNSW scan returns only about `hnsw.ef_search` (40) neighbours and the
+    filter runs afterwards, so a source holding ~8% of the chunks (FIA) came back nearly
+    empty. The materialized CTE keeps the planner off the index; one source is small
+    (FIA ~700 chunks), so computing every distance costs a few milliseconds.
+    """
+    dist = "e.embedding <=> cast(:emb as extensions.vector)"
+    if filtered:
+        source = f"""
+            with e as materialized (
+              select c.id, c.embedding
+              from rag_chunks c join rag_documents d on d.id = c.document_id
+              where c.embedding is not null and {FILTERS}
+            )
+            select e.id, row_number() over (order by {dist}) as r from e
+        """
+    else:
+        source = f"""
+            select e.id, row_number() over (order by {dist}) as r
+            from rag_chunks e join rag_documents d on d.id = e.document_id
+            where e.embedding is not null and {FILTERS}
+        """
+    return f"{source} order by {dist} limit :n"
+
+
 async def search(
     conn: AsyncConnection,
     question: str,
@@ -94,15 +122,7 @@ async def search(
     parts, params = [], {"source": source, "season": season, "n": CANDIDATES}
     if embedding is not None:
         params["emb"] = str(embedding)
-        parts.append(
-            f"""
-            select c.id, row_number() over (
-                     order by c.embedding <=> cast(:emb as extensions.vector)) as r
-            from rag_chunks c join rag_documents d on d.id = c.document_id
-            where c.embedding is not null and {FILTERS}
-            order by c.embedding <=> cast(:emb as extensions.vector) limit :n
-            """
-        )
+        parts.append(_vector_part(filtered=source is not None))
     if tsq is not None:
         params["tsq"] = tsq
         parts.append(
