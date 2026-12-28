@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from ..schemas.game import GATES, TRACK_WIDTH_M, Corner, GameCircuit, GameTrack, Ghost, PoleLap
 from .common import event_drivers
 from .events import lap_fractions
-from .game_physics import PHYSICS, ideal_gate_times
+from .game_physics import PHYSICS, brake_points, ideal_gate_times
 
 MINI_POINTS = 80
 
@@ -154,4 +154,5 @@ async def track(conn: AsyncConnection, circuit_id: str) -> GameTrack | None:
         ],
         physics=PHYSICS,
         ideal_lap_ms=round(ideal_s * 1000),
+        brake_points=brake_points(cx, cy),
     )

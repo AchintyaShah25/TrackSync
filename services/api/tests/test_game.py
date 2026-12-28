@@ -87,6 +87,7 @@ async def test_track_is_in_metres_starts_at_the_line_and_runs_in_driving_order(g
     # Four points carry no curvature the car is limited by, so the ideal lap is flat out:
     # 3000 m at top speed. Real outlines have 400 points (test below covers corners).
     assert t["ideal_lap_ms"] == round(3000 / t["physics"]["top_speed"] * 1000)
+    assert t["brake_points"] == []  # four corner points: nothing slows the ideal lap
     assert (await game_client.get("/game/circuits/las_vegas")).status_code == 404
     assert (await game_client.get("/game/circuits/BAD!")).status_code == 422
 
@@ -128,3 +129,67 @@ def test_ideal_lap_is_slower_in_tighter_corners():
 
     assert big >= perimeter(*circle(1000)) / PHYSICS["top_speed"] - 1e-9  # never beats flat out
     assert gates[0] < gates[1] < gates[2] < small
+
+
+def test_brake_points_mark_big_corners_on_their_outside():
+    """A long straight into a tight left hairpin gets one marker before the hairpin, on the
+    right (the outside); a big constant circle and a gentle bend get none.
+
+    Why: the game draws trackside boards from these (decision 0058); a marker after the
+    corner, on the inside, or on a flat-out bend would teach players the wrong braking.
+    """
+    from app.services.game_physics import brake_points
+
+    # Anticlockwise loop: 2 km straight along +x, a 15 m-radius hairpin (a left turn), back
+    # along -x, and another hairpin home. Points every ~10 m on the straights.
+    xs, ys = [], []
+    for i in range(200):
+        xs.append(i * 10.0)
+        ys.append(0.0)
+    for k in range(1, 20):
+        a = -math.pi / 2 + math.pi * k / 20
+        xs.append(2000 + 15 * math.cos(a))
+        ys.append(15 + 15 * math.sin(a))
+    for i in range(200):
+        xs.append(2000 - i * 10.0)
+        ys.append(30.0)
+    for k in range(1, 20):
+        a = math.pi / 2 + math.pi * k / 20
+        xs.append(15 * math.cos(a))  # the far end turns left too
+        ys.append(15 + 15 * math.sin(a))
+    points = brake_points(xs, ys)
+    near = [b for b in points if 1500 < b["distance_m"] < 2000]
+    assert len(near) == 1 and near[0]["side"] == "right"
+    assert all(b["distance_m"] < 2000 or b["distance_m"] > 2047 for b in points)  # not inside
+
+    def circle(r, n=300):
+        return (
+            [r * math.cos(2 * math.pi * i / n) for i in range(n)],
+            [r * math.sin(2 * math.pi * i / n) for i in range(n)],
+        )
+
+    assert brake_points(*circle(100)) == []  # constant speed: nothing to brake for
+    assert brake_points(*circle(3000)) == []
+
+
+def test_physics_version_two_is_faster_but_still_a_lower_bound():
+    """Version 2 (decision 0058): more traction and less drag than version 1, so the ideal
+    lap on a stop-start track is faster, and it still never beats flat out.
+
+    Why: the boards keep laps per physics version, and the plausibility floors rely on the
+    ideal lap being a true lower bound.
+    """
+    from app.services.game_physics import PHYSICS, PHYSICS_VERSION, ideal_profile
+
+    assert PHYSICS_VERSION == 2 and PHYSICS["version"] == 2
+    v1 = {**PHYSICS, "accel_max": 11.0, "top_speed": 92.0, "drag": 0.0014}
+    corners = [(0, 0), (500, 0), (500, 500), (0, 500)]
+    xs, ys = [], []
+    for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1], strict=True):
+        for k in range(50):  # 10 m spacing, sharp 90-degree corners
+            xs.append(ax + (bx - ax) * k / 50)
+            ys.append(ay + (by - ay) * k / 50)
+    t2 = ideal_profile(xs, ys)[1][-1]
+    t1 = ideal_profile(xs, ys, v1)[1][-1]
+    assert t2 < t1
+    assert t2 >= 2000 / PHYSICS["top_speed"]

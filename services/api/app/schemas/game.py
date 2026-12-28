@@ -1,6 +1,7 @@
 """Racing game: playable circuits, track geometry and the pole-lap ghost (decision 0054)."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -64,6 +65,11 @@ class Physics(BaseModel):
     off_track_grip: float
 
 
+class BrakePoint(BaseModel):
+    distance_m: float  # from the start line, in driving order
+    side: Literal["left", "right"]  # the outside of the corner, relative to travel
+
+
 class GameTrack(BaseModel):
     id: str
     name: str
@@ -77,3 +83,5 @@ class GameTrack(BaseModel):
     corners: list[Corner]
     physics: Physics
     ideal_lap_ms: int  # the fastest lap these physics allow on the centerline
+    # Where the ideal lap starts braking for each big corner (decision 0058).
+    brake_points: list[BrakePoint] = []
