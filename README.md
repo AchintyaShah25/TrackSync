@@ -60,7 +60,7 @@ flowchart LR
 
 ### Key design decisions
 
-There are 55 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
+There are 56 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
 the project most:
 
 - **Session data from OpenF1, not paid live timing** ([0004](docs/decisions/0004-session-data-from-openf1.md)).
@@ -90,13 +90,13 @@ the project most:
 | Metric | Result | Measured |
 | --- | --- | --- |
 | Forecaster lap-time error (16 held-out dry races) | **0.82 s** vs 1.22 s for constant pace | `make eval` |
-| Chat: right source in the top 5 (rules, history) | **76%** (target 70%) | 2026-12-27, production |
-| Chat: stats answers that used the stats tool | **100%** (target 95%) | 2026-12-27, production |
-| Chat: answers with the expected facts | **94%** of 66 answered | 2026-12-27, production |
+| Chat: right source in the top 5 (rules, history) | **97%** (target 70%) | 2026-12-28, production |
+| Chat: stats answers that used the stats tool | **100%** (target 95%) | 2026-12-28, production |
+| Chat: answers with the expected facts | **92%** of 66 answered | 2026-12-28, production |
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
 | Database size | 136 MB of the 500 MB free tier (2008-2026) | 2026-12-20 |
-| Automated tests | 250 Python, 77 unit, 166 browser (axe checks included) | 2026-12-26 |
+| Automated tests | 253 Python, 77 unit, 166 browser (axe checks included) | 2026-12-28 |
 
 **Strategy forecaster.** A leave-one-race-out backtest (full results in
 [evals/racemodel/results.md](evals/racemodel/results.md)): settings were tuned on 22 dry
@@ -115,10 +115,12 @@ no traffic model.
 **Chat assistant.** A 66-question golden set ([evals/chat](evals/chat/results.md)), 14 of
 them on seasons 2008-2022, measures retrieval hit@5, whether stats questions used the
 stats tool, and answer correctness by key facts (run against production with Groq
-`openai/gpt-oss-120b`). Every rules answer was correct, but rules retrieval (the expected
-FIA article in the top 5) fell from 76% to 53% once the knowledge base grew from 982 to
-8,476 embedded chunks; a fix is being planned. Gemini's free tier embeds 1,000 texts a
-day, so the knowledge base backfills over several days
+`openai/gpt-oss-120b`). The eval caught a quiet data gap: rules retrieval fell to 53%
+because the quota ran out partway through the Sporting Regulations, which then sat
+unembedded while the ETL reported nothing pending. With it embedded and the ETL now
+counting such cut-offs ([decision 0056](docs/decisions/0056-embedding-cutoffs-and-filtered-search.md)),
+rules retrieval is 94%. Gemini's free tier embeds 1,000 texts a day, so the knowledge
+base (8,869 chunks) backfills over several days
 ([decision 0034](docs/decisions/0034-gemini-daily-embedding-quota.md)): production through
 a daily GitHub Actions run, locally with `make rag-backfill`
 ([decision 0037](docs/decisions/0037-embedding-backfill-schedule.md)).

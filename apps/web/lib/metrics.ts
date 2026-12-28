@@ -7,17 +7,17 @@ export const decisionUrl = (file: string) => `${REPO_URL}/blob/main/docs/decisio
 
 export const METRICS = {
   tests: {
-    asOf: "2026-12-26",
-    python: 250, // pytest: api, etl, racemodel
+    asOf: "2026-12-28",
+    python: 253, // pytest: api, etl, racemodel
     webUnit: 77, // vitest
     e2e: 166, // Playwright: desktop + mobile, light + dark, including axe checks
   },
   chat: {
-    asOf: "2026-12-27", // run against production (8,476 embedded chunks)
+    asOf: "2026-12-28", // run against production (8,869 embedded chunks)
     questions: 66,
-    retrievalHitAt5: 76, // %, rules + history questions
+    retrievalHitAt5: 97, // %, rules + history questions
     statsToolCompliance: 100, // %, stats answers that used query_stats
-    correctness: 94, // %, key facts, of the 66 answered
+    correctness: 92, // %, key facts, of the 66 answered
   },
   forecaster: {
     heldOutRaces: 16, // dry 2026 races, leave-one-race-out
@@ -44,5 +44,5 @@ export const METRICS = {
     bestPractices: 100,
     seo: 100,
   },
-  decisions: 55,
+  decisions: 56,
 } as const;

@@ -1,48 +1,41 @@
 {
-  "generated_at": "2026-12-27T18:37:10+00:00",
+  "generated_at": "2026-12-28T08:48:39+00:00",
   "questions": 66,
-  "embedded_chunks": 8476,
+  "embedded_chunks": 8869,
   "retrieval_mode": "hybrid (vector + full-text)",
-  "retrieval_hit_at_5": 0.757,
+  "retrieval_hit_at_5": 0.973,
   "retrieval_by_category": {
-    "rules": 0.529,
-    "history": 0.95
+    "rules": 0.941,
+    "history": 1.0
   },
   "answered": 66,
   "unanswered": [],
-  "answer_correctness": 0.939,
+  "answer_correctness": 0.924,
   "answer_correctness_by_category": {
     "history": 0.9,
     "rules": 1.0,
-    "stats": 0.931
+    "stats": 0.897
   },
   "stats_tool_compliance": 1.0,
   "older_seasons": {
     "questions": 14,
     "retrieval_hit_at_5": 1.0,
-    "answer_correctness": 0.929,
+    "answer_correctness": 0.857,
     "stats_tool_compliance": 1.0
   },
   "retrieval_misses": [
-    "hist-12",
-    "rules-05",
-    "rules-06",
-    "rules-07",
-    "rules-08",
-    "rules-10",
-    "rules-11",
-    "rules-15",
-    "rules-17"
+    "rules-11"
   ],
   "wrong_answers": [
     "hist-05",
     "hist-17",
     "stats-08",
-    "stats-19"
+    "stats-19",
+    "stats-28"
   ],
   "answers": {
     "rules-01": {
-      "answer": "- **The Race Director orders a Safety Car** – the command “SAFETY CAR DEPLOYED” is sent to every car, the FIA light panels show “SC”, and yellow‑flag boards appear around the circuit[5].  \n- **The Safety Car enters the track** with its orange lights on, regardless of where the race leader is, and leads the field at a reduced speed[5].  \n- **All drivers must line up behind it** and are prohibited from overtaking each other until the car returns to the pit lane[5].  \n- **If the Safety Car is still out on the final lap**, it will pull into the pit at the end of that lap; drivers must take the end‑of‑session signal without overtaking before the control line, and the chequered flag is shown there[1].  \n\nThese steps keep the track safe while allowing the race to continue once the hazard is cleared.",
+      "answer": "- The Race Director orders a **Safety Car** when there is immediate danger on‑track but the race does not need to be stopped.  \n- As soon as the order is given, the message **“SAFETY CAR DEPLOYED”** is sent to every car, the FIA light panels show **“SC”**, marshal posts wave yellow flags and display **SC** boards, and the Safety Car enters the circuit with its orange lights on, no matter where the race leader is [1].  \n- All F1 cars must **slow down** and line up behind the Safety Car, keeping **no more than ten car lengths** between each other.  \n- To prove they have slowed enough, each driver must **stay above the minimum lap‑time set by the FIA ECU** at least once in every marshalling sector and at both safety‑car lines; failure can bring a 5‑, 10‑second, drive‑through or stop‑and‑go penalty [2].  \n\n*(“minimum time” is a reference speed the ECU calculates to ensure drivers are not driving dangerously slowly while the Safety Car is on track.)*",
       "tools": [
         "search_knowledge"
       ],
@@ -55,7 +48,7 @@
       ]
     },
     "rules-02": {
-      "answer": "**Virtual Safety Car (VSC)** – a safety measure that slows every car on the circuit without sending a physical safety‑car around the track. It is deployed when a double‑yellow‑flag situation makes the track unsafe, but a full safety‑car isn’t needed[4].  \n\n**What drivers must do while VSC is active**\n\n- Reduce speed so that the time taken to drive through each sector (the track sections between the FIA light panels) matches the minimum time set by the FIA ECU. They must hit this target at least once in every sector and at both safety‑car lines[2].  \n- Stay above the minimum time when the lights turn green again[2].  \n- Avoid driving unnecessarily slowly, erratically, or in any way that could endanger other drivers, pit lane or pit entry[2].  \n\nIn short, the VSC forces a uniform, controlled slowdown across the whole field, keeping the track safe while minimizing race disruption.",
+      "answer": "**Virtual Safety Car (VSC)** – a procedure used when a dangerous situation (e.g., a car stopped on track) requires the field to slow down, but a real safety‑car isn’t needed. The FIA light panels show “VSC” and a “VSC DEPLOYED” message is sent to all teams[3].\n\n**What drivers must do**\n\n- **Reduce speed** so that they stay **above the minimum time** set by the FIA ECU in every sector and at both safety‑car lines; they must hit this target at least once per sector[1].  \n- **Do not drive unnecessarily slowly, erratically or dangerously** on track, pit entry, or pit lane[1].  \n- **No overtaking** is allowed, except when:\n  1. Entering the pits after the first safety‑car line[2].  \n  2. Leaving the pits before the second safety‑car line[2].  \n  3. Overtaking another car that is also in the pit entry/exit/lanes[2].  \n  4. A car slows with an obvious problem[2].  \n- **Pit stops** are only permitted for tyre changes while the VSC is active[4].  \n- When the director ends the VSC, “VSC ENDING” is shown, then the lights turn green and racing resumes[4].  \n\nIf a driver fails to meet the minimum‑time requirement, penalties (5‑second, 10‑second, drive‑through or stop‑and‑go) can be applied[1].",
       "tools": [
         "search_knowledge"
       ],
@@ -64,11 +57,13 @@
       "used_stats": false,
       "cited": [
         "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9"
       ]
     },
     "rules-03": {
-      "answer": "The winner of a standard Formula 1 Grand Prix receives **25 championship points** (the full‑race points column for a driver who completes at least 75 % of the scheduled distance)[1].  \n\nIn the points system, the top‑10 finishers score, with the winner getting the most (25), then 18 for second, 15 for third, and so on down to 1 point for tenth. This applies to every race that runs the full distance.",
+      "answer": "The winner of a standard Formula 1 race receives **25 championship points** (when the race is completed for at least 75 % of the scheduled distance)[1].",
       "tools": [
         "search_knowledge"
       ],
@@ -80,7 +75,7 @@
       ]
     },
     "rules-04": {
-      "answer": "When a Grand Prix is stopped early, points are still given, but only after the leader has completed **at least two full laps** without a safety‑car interruption. The amount depends on how much of the scheduled race distance was covered:\n\n* **Less than 25 %** of the race – points follow the first column (6 for the winner, 4 for 2nd, 3 for 3rd, … down to 1 point for 10th).  \n* **25 % – < 50 %** – use the second column (13 for the winner, 10 for 2nd, 8 for 3rd, … down to 1 point for 9th).  \n* **50 % – < 75 %** – use the third column (19 for the winner, 14 for 2nd, 12 for 3rd, … 2 points for 9th, 1 point for 10th).  \n* **75 % or more** – the full‑season points apply (25 for the winner, 18 for 2nd, 15 for 3rd, … 1 point for 10th).  \n\nIf fewer than two laps are completed, no points are awarded. [1][3]",
+      "answer": "When a race is halted early, points are still given—but only if the leader has completed **at least two full laps without a safety‑car interruption**[3].  \nThe amount depends on how much of the scheduled distance was covered:\n\n- **Less than 25 %** of the race distance → points from **Column 1** (6‑4‑3‑2‑1‑0‑0‑0‑0‑0)[1]  \n- **25 % – < 50 %** → points from **Column 2** (13‑10‑8‑6‑5‑4‑3‑2‑1‑1)[1]  \n- **50 % – < 75 %** → points from **Column 3** (19‑14‑12‑10‑8‑6‑4‑3‑2‑1)[1]  \n- **75 % or more** → full race points **Column 4** (25‑18‑15‑12‑10‑8‑6‑4‑2‑1)[1]\n\nIf fewer than two laps are completed, **no points are awarded**. This system ensures drivers still earn a fair share of points proportional to the distance actually raced.",
       "tools": [
         "search_knowledge"
       ],
@@ -93,7 +88,7 @@
       ]
     },
     "rules-05": {
-      "answer": "**Parc fermé** (French for \"closed park\") is a secure area at a race where F1 cars must be kept and where teams are largely prevented from working on them [1].\n\nKey points:\n\n- **When it applies:** A car is in parc fermé from the moment it first leaves the pit lane during qualifying (or sprint qualifying) until the start of the race [5].\n- **What's restricted:** Only FIA-authorized adjustments are allowed; no unauthorised work may be done on the car [1].\n- **Supervision:** Only FIA officials may enter, and each car gets a dedicated scrutineer plus a \"parc fermé camera\" watching the whole car to catch any unauthorised changes [4].\n- **Access:** At most three team members per car may enter, just to fit cooling fans or do work the officials require [2].\n\nThe idea is to stop teams from secretly tweaking a car's setup after qualifying, so the car that set a fast qualifying lap is the same one that starts the race.",
+      "answer": "**Parc fermé** (French for “closed park”) is the secure area where a Formula 1 car is kept after it leaves the pit lane for the first time in qualifying (or a sprint) until the start of the race.  \n\n- While the car is in parc fermé **no work may be done on it** except by officials or a very limited number of team staff (max 3) who may only fit cooling fans or do work authorised by the officials[1].  \n- The car is under constant supervision by a scrutineer and a “Parc fermé camera” that must stay uncovered and operational[2].  \n- The purpose is to ensure the car’s **suspension set‑up and aerodynamic configuration** (apart from the front wing) remain unchanged, so the car that qualified is the same one that starts the race[4].  \n\nIn short, parc fermé guarantees that teams cannot make performance‑enhancing changes after qualifying, keeping the competition fair and the cars’ condition transparent to the officials[3].",
       "tools": [
         "search_knowledge"
       ],
@@ -101,27 +96,27 @@
       "correct": true,
       "used_stats": false,
       "cited": [
-        "2026 F1 General Provisions, issue 3",
+        "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9"
       ]
     },
     "rules-06": {
-      "answer": "A false start is treated as a breach of the standing‑start rules (Article B5.11).  \nAt the stewards’ discretion they may give one of the following penalties:\n\n- **5‑second time penalty**  \n- **10‑second time penalty**  \n- **Drive‑through penalty** (the driver must pass the pit lane and re‑enter the race)  \n- **Stop‑and‑go penalty** (the driver must stop in the pit lane for a set time before re‑entering)\n\nThe choice depends on how the stewards judge the severity of the breach. [10]",
+      "answer": "A false start happens when a car moves before the start lights go out, or when it's not properly positioned on its grid slot [5]. The stewards (the race officials who make decisions) can then impose one of four penalties, at their discretion: a 5-second penalty, a 10-second penalty, a drive-through penalty (driving through the pit lane without stopping), or a stop-and-go penalty (stopping in the pits for a set time) [2].\n\nIn short, the punishment depends on how serious the breach was, with the stewards choosing the level.",
       "tools": [
-        "search_knowledge",
         "search_knowledge"
       ],
       "provider": "groq",
       "correct": true,
       "used_stats": false,
       "cited": [
+        "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9"
       ]
     },
     "rules-07": {
-      "answer": "When the Race Director shows a red flag, the race is suspended: red flags go up at all marshal posts, the orange lights on the start gantry light up, and a \"RACE SUSPENDED\" message is sent to all drivers [2].\n\nWhat drivers must do:\n- **No overtaking** is allowed [2].\n- All cars must **slowly head into the pit lane** (the road alongside the track where teams service cars) [2].\n- The first car in goes straight to the pit lane exit and stays in the \"fast lane\" (the driving line); everyone else lines up behind it in the order they arrived [2].\n\nOnce the track is clear, the race resumes — usually with a **standing start**, where cars line up on the grid in a set \"resumption order\" and restart from a standstill [3].\n\nIf the race was cut short, points depend on how many laps the leader completed: for example, under 25% of the race distance means reduced points, and no points at all unless the leader finished at least two clean laps [4].\n\nWant me to show a real example of a red-flagged race and how it resumed?",
+      "answer": "When a red flag is shown, the race is suspended and the following happens:\n\n- **No overtaking** is allowed, and the pit lane exit is closed.\n- All cars must **proceed slowly into the pit lane** and line up in the \"fast lane\" (the main pit road) in the order they arrive, with the first car heading to the pit exit [1].\n- While stopped, teams may do **limited work** on the cars — things like starting the engine, adding compressed gases, or fitting cooling/heating devices — but nothing that would delay the restart [2].\n- The race is then **resumed behind the Safety Car** (a slow lead car that keeps everyone bunched together). If it can't be resumed at all, results are taken at the end of the lap before the suspension signal [4].\n\nIn short: everyone parks in the pits, makes small adjustments, and the race restarts safely behind the Safety Car.",
       "tools": [
         "search_knowledge"
       ],
@@ -131,92 +126,99 @@
       "cited": [
         "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9",
-        "2026 F1 General Provisions, issue 3"
+        "2026 F1 Sporting Regulations, issue 9"
       ]
     },
     "rules-08": {
-      "answer": "When a race is stopped (red‑flagged) the restart follows a clear procedure:\n\n- The field returns to the grid in the order they were in when the red flag was shown.  \n- The race director repeats the start routine.  \n- If the track conditions are safe, a **standing start** is used: cars line up on the grid and launch when the green flag appears.  \n- If a standing start is deemed unsuitable (e.g., wet track, debris), the race can resume with a **rolling start**: the safety car pulls into the pit lane, drivers line up single‑file and run around the circuit until the green flag is shown.  \n- Should any cars be unable to leave the grid during the stoppage, an **extra formation lap** may be required before the restart, with all cars respecting the pit‑lane speed limit until they pass the pit exit.  \n\nThese rules keep the restart fair and safe for everyone on track. [11] [12]",
+      "answer": "When a race is suspended, the red flag is shown and all cars must drive slowly into the pit lane, where they line up in the order they arrived [2]. While waiting, crews can only do limited work, like starting engines or adjusting brake ducts [4].\n\nTo restart, the cars line up on the pit lane exit and the race resumes behind the Safety Car (a car that leads the field at reduced speed) before the lights go out again [5]. If the race can't be resumed at all, results are taken from the end of the lap before the suspension [3].",
       "tools": [
-        "search_knowledge",
-        "search_knowledge",
         "search_knowledge"
       ],
       "provider": "groq",
       "correct": true,
       "used_stats": false,
       "cited": [
-        "2018 Formula One World Championship",
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9"
       ]
     },
     "rules-09": {
-      "answer": "When a driver starts a Grand Prix from the pit lane (the service area alongside the track where cars are serviced during a race weekend), specific procedures apply:\n\n- Cars must wait at the pit lane exit and can only join the track once the signal turns green, which typically happens shortly after all cars starting from the starting grid (the designated positions on the track where cars line up before the start) have cleared the area.\n- Pit lane starts usually happen due to late car repairs, penalties, or modifications made to the car's setup after qualifying (the timed session that determines the starting order).",
-      "tools": [
-        "search_knowledge",
-        "search_knowledge",
-        "search_knowledge"
-      ],
-      "provider": "gemini",
-      "correct": true,
-      "used_stats": false,
-      "cited": []
-    },
-    "rules-10": {
-      "answer": "The formation lap is the final tour of the circuit before the race begins. \n\n- Drivers leave the starting grid in single file behind the safety car or lead car, following their qualifying positions.\n- They **weave** from side to side—swerving sharply to generate friction and heat in the tyres so they grip better at the start.\n- Overtaking is generally prohibited, though a driver who falls behind may regain their original slot if safe.\n- Once the lap is complete, every car returns to its exact grid slot, switches off its engine lights, and waits for the starting lights to go out.",
-      "tools": [
-        "search_knowledge",
-        "search_knowledge",
-        "search_knowledge"
-      ],
-      "provider": "gemini",
-      "correct": true,
-      "used_stats": false,
-      "cited": []
-    },
-    "rules-11": {
-      "answer": "In Formula 1, each driver is allocated a total of **13 sets of dry-weather (slick) tyres** for a standard race weekend by the official tyre supplier (Pirelli). \n\nThis dry-weather allocation is broken down into compounds as follows:\n* **2 sets** of Hard tyres (white markings)\n* **3 sets** of Medium tyres (yellow markings)\n* **8 sets** of Soft tyres (red markings)\n\nIn addition to the dry tyres, each driver is also provided with wet-weather tyres for the weekend:\n* **4 sets** of Intermediate tyres (green markings)\n* **3 sets** of Full Wet tyres (blue markings)\n\n*(Note: For weekends featuring a Sprint format, the total dry-weather allocation is reduced to **12 sets** per driver, consisting of 2 Hard, 4 Medium, and 6 Soft sets).*",
-      "tools": [
-        "search_knowledge",
-        "search_knowledge",
-        "search_knowledge",
-        "search_knowledge"
-      ],
-      "provider": "gemini",
-      "correct": true,
-      "used_stats": false,
-      "cited": []
-    },
-    "rules-12": {
-      "answer": "- Drivers must obey a strict speed limit—usually 80 km/h, though sometimes 60 km/h depending on the circuit—monitored by radar throughout the pit lane. \n- Passing other cars is generally allowed as long as it is done safely, without forcing anyone off or risking a collision.\n- Drivers exiting their pit garages must yield to cars already traveling down the fast lane.\n- Mechanics and team personnel must wear appropriate safety gear and remain behind the designated barrier until their car is approaching its pit stop box.",
-      "tools": [
-        "search_knowledge",
-        "search_knowledge",
-        "search_knowledge"
-      ],
-      "provider": "gemini",
-      "correct": true,
-      "used_stats": false,
-      "cited": []
-    },
-    "rules-13": {
-      "answer": "Drivers can use the driver adjustable bodywork, commonly known as the rear wing flap (or DRS, which reduces drag for higher top speed) [1][2], only when they are notified via the car's electronics that it has been enabled [2]. \n\n- They must be in designated activation zones marked by trackside signage [2][4].\n- In low-grip conditions, the system is restricted to partial activation zones [2][3].",
+      "answer": "Drivers who must start from the pit lane (for example, after a penalty) follow these rules:\n\n- They may not leave their garage until the pit lane exit is closed before the formation lap, and they must line up in the \"Fast Lane\" (the outer, slower part of the pit lane) [1].\n- If several cars start from the pit lane, they line up in the order set by the race/sprint regulations; any car arriving after the five-minute signal must start behind cars already at the exit [1].\n- In the Fast Lane, crews may only do limited work: start the engine, fit/remove cooling or heating devices, adjust driver comfort, change wheels/tyres, and adjust front wing profiles — no parts may be added, removed or replaced [3].\n- Cars may only leave the pit lane when the light at the end is green, and drivers must follow the marshals' directions [2][3].\n- If the start is suspended, pit-lane starters must re-enter the pit lane and rejoin once the exit reopens [4].\n\nIn short: line up in the Fast Lane, do only permitted prep work, and leave only on the green light.",
       "tools": [
         "search_knowledge"
       ],
-      "provider": "gemini",
+      "provider": "groq",
       "correct": true,
       "used_stats": false,
       "cited": [
         "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9"
+      ]
+    },
+    "rules-10": {
+      "answer": "On the formation lap the race is **warm‑up** and the grid order is checked before the lights start the race.\n\n1. When the **green lights** on the start gantry come on, every car that can leave the grid does so, with the pole‑position driver leading the line [3].  \n2. All drivers must obey the **Pit‑Lane speed limit** (the maximum speed allowed in the pit lane) until they have passed the pole‑position car [3][2].  \n3. Once the cars have passed the end of the pit lane, the pit‑lane exit opens and any drivers who started from the pit lane join the formation lap in the order set by the regulations [3].  \n4. After the lap is completed, every car returns to its original grid slot; those that started from the pit lane must re‑enter the pit lane at the end of the formation lap [3].  \n\nIf a problem occurs after the lap has begun but does not require aborting the start, the Race Director may call an **extra formation lap**. The orange lights flash, a board displays “EXTRA FORMATION LAP”, and after two seconds the green lights signal all cars to leave the grid again, still respecting the pit‑lane speed limit until they pass pole [1][2].",
+      "tools": [
+        "search_knowledge"
+      ],
+      "provider": "groq",
+      "correct": true,
+      "used_stats": false,
+      "cited": [
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9"
+      ]
+    },
+    "rules-11": {
+      "answer": "For a normal (standard format) race weekend, each driver gets **18 sets of tyres** in total [1]:\n\n- **Hard:** 2 sets\n- **Medium:** 3 sets\n- **Soft:** 8 sets\n- **Intermediate (for light rain):** 5 sets\n- **Full wet (for heavy rain):** 2 sets\n\nA \"set\" means four tyres — two front and two rear — all of the same compound [2]. Drivers can't use all of them: the rules cap them at 13 dry sets, 5 intermediates and 2 full-wet sets per weekend [5].\n\nWeekends with a sprint (alternative format) get a slightly different mix, with more mediums and fewer softs [1].",
+      "tools": [
+        "search_knowledge"
+      ],
+      "provider": "groq",
+      "correct": true,
+      "used_stats": false,
+      "cited": [
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9"
+      ]
+    },
+    "rules-12": {
+      "answer": "Here are the main rules for driving in the pit lane, from the 2026 FIA Sporting Regulations:\n\n- **Speed limit**: 80 km/h applies throughout the weekend, though the Race Director can change it [3]. In practice and qualifying, going over the limit costs a €100 fine per km/h (max €1000) [3]. In a race, the stewards can give a 5- or 10-second penalty, a drive-through, or a stop-and-go [3].\n- **No reversing**: A car may never be driven backwards in the pit lane under its own power [3].\n- **Pit stop position**: A car may only leave its designated pit stop position if it just entered the pit lane from the track and immediately heads back out [1].\n- **Green/red light**: Cars may only leave the pit lane when the light at the exit is green [1].\n- **Starting from the pit lane**: Drivers starting from the pit lane must wait until the exit is closed, then line up in the \"Fast Lane\" (the part of the pit lane closest to the track) in the correct order [4].\n- **Closed pit lane**: If the Race Director closes the pit entry, entering without a clear, evident repair reason can bring a stop-and-go penalty in a race [5].\n\nA quick note: a \"drive-through\" means driving through the pit lane without stopping, and a \"stop-and-go\" means stopping in the pit lane for a set time — both are time-losing penalties.",
+      "tools": [
+        "search_knowledge"
+      ],
+      "provider": "groq",
+      "correct": true,
+      "used_stats": false,
+      "cited": [
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9"
+      ]
+    },
+    "rules-13": {
+      "answer": "Drivers can use the adjustable bodywork (the front wing and rear wing flap that flatten out to cut drag) only in specific \"Activation Zones\" on each track, and only when their car's system tells them it's enabled [2].\n\n- **Normal conditions:** Full activation is allowed in the designated Activation Zones, which are marked by signage on the track [4].\n- **Low grip conditions** (e.g., wet or slippery track): Only *partial* activation is permitted, and only in separate \"Low Grip Activation Zones\" [2].\n\nThe FIA publishes the exact zones for each circuit at least four weeks before the event [1].",
+      "tools": [
+        "search_knowledge"
+      ],
+      "provider": "groq",
+      "correct": true,
+      "used_stats": false,
+      "cited": [
         "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9"
       ]
     },
     "rules-14": {
-      "answer": "A sprint weekend adds a short race on Saturday, with the main race on Sunday. Here's the flow:\n\n- **Sprint qualifying** sets the sprint grid. It has three parts: SQ1 (12 minutes, slowest 6 eliminated), SQ2 (10 minutes, next slowest 6 eliminated), and SQ3 (8 minutes, the final 10 drivers set the top 10 grid slots) [2][5].\n- **The sprint** is a short race, usually around 100 km. The top 8 finishers score championship points: 8 for 1st, dropping to 1 for 8th [6].\n- Points only count if the leader completes at least 50% of the sprint distance without a safety car [6].\n\nSo a sprint weekend gives drivers extra points and an extra race to fight in, while the Sunday race still awards the full 25-point scale.",
+      "answer": "- **When it happens** – A Sprint is run on the second day of an event, after practice and before the main Grand Prix race. The distance is the smallest whole‑lap total that exceeds **100 km** (if the formation lap is behind the safety car the lap count is reduced accordingly)[1].  \n\n- **How the starting grid is set** – The grid for the Sprint comes from **Sprint Qualifying** (SQ). If SQ cannot be held, the drivers’ championship order is used instead[2].  \n\n- **Sprint Qualifying format** –  \n  1. **SQ1** – 12 minutes with all cars on track; the slowest six are eliminated and the remaining 16 lap times are erased[4].  \n  2. **SQ2** – after a 7‑minute break, a 10‑minute session with the 16 remaining cars; the slowest six are eliminated and the times of the ten left are erased[4].  \n  3. **SQ3** (not detailed here) runs the final ten cars to set the Sprint grid.  \n\n- **What counts as a result** – The driver who covers the scheduled distance in the shortest time (or leads after one hour if the race is extended) is the winner. Cars must complete at least **90 % of the winner’s laps** to be classified[5].  \n\nIn short, a Sprint is a short, ~100 km race that determines the weekend’s starting order and awards points, with its own knockout‑style qualifying session.",
       "tools": [
-        "search_knowledge",
         "search_knowledge"
       ],
       "provider": "groq",
@@ -225,14 +227,26 @@
       "cited": [
         "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9",
-        "2026 F1 General Provisions, issue 3"
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9"
       ]
     },
     "rules-15": {
-      "answer": "When the chequered flag is waved, the race officially ends.  \n- All cars must cross the **Control Line** (the line that marks the finish) without overtaking anyone.  \n- If a Safety Car is still on track, it will lead the field across the line and then enter the pit lane; the flag is shown at the Control Line as per Article B5.16.1[11].  \n- The finishing order is taken from the moment the flag is shown; drivers receive points, fastest‑lap bonuses, and any penalties are applied afterward.  \n- After crossing, cars are directed to the **Parc Fermé** (the closed pit area) where the race is officially closed.  \n\nIn short, the chequered flag signals the end of the race session, locks in the final standings, and starts the post‑race procedures.",
+      "answer": "When the chequered flag is waved, the race is officially over. It's shown at the finish line (the \"Control Line\") as soon as the leading car has completed the full race distance [4].\n\nA few things to know:\n\n- **Positions are locked in** the moment the leader crosses the line, so no more overtaking changes the result.\n- **Cars behind keep going** to finish their own laps, but their finishing order is set by when they cross the line after the leader.\n- **If the flag is shown early or late** for any reason, the race is counted as finished when the leader last crossed the line before the signal, or when it should have finished [5].\n- After that, cars head to the pit lane, and the winner usually does a victory lap.\n\nSo the chequered flag is simply the official \"time's up\" signal for the session [4].",
       "tools": [
-        "search_knowledge",
-        "search_knowledge",
+        "search_knowledge"
+      ],
+      "provider": "groq",
+      "correct": true,
+      "used_stats": false,
+      "cited": [
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9"
+      ]
+    },
+    "rules-16": {
+      "answer": "Yes – a team can replace a driver during a race weekend, but only **before the session in which the new driver will take part**.\n\n- Each team may use up to **four drivers** in a season, and any new driver can score points [4].  \n- A driver change is allowed **if the stewards approve it**:  \n  - When there is **no sprint**, the swap must happen **any time before qualifying**.  \n  - When a **sprint is scheduled**, the change must be made **before sprint‑qualifying** for the sprint driver, or **before the main qualifying** for the race driver [4].\n\nSo a team cannot swap drivers after qualifying has started, but they can do so earlier in the weekend (e.g., after practice) with steward consent.",
+      "tools": [
         "search_knowledge"
       ],
       "provider": "groq",
@@ -242,22 +256,9 @@
         "2026 F1 Sporting Regulations, issue 9"
       ]
     },
-    "rules-16": {
-      "answer": "Yes, a team can change its driver during a race weekend, but under strict conditions. \n\n- If a driver falls ill or is injured, teams can bring in a **reserve driver** (a backup driver ready to step in).\n- The replacement driver must still complete a mandatory practice session or receive special permission from the stewards (the referees who enforce the rules and penalize infractions) to race.\n- Changing drivers after **Qualifying** (the timed sessions to decide the starting grid) is allowed, but the new driver usually has to start the **Grand Prix** (the main Sunday race) from the back of the grid or the pit lane.",
-      "tools": [
-        "search_knowledge",
-        "search_knowledge",
-        "search_knowledge"
-      ],
-      "provider": "gemini",
-      "correct": true,
-      "used_stats": false,
-      "cited": []
-    },
     "rules-17": {
-      "answer": "Qualifying decides the starting order for the race, with the fastest driver taking pole position. It uses a three-stage \"knockout\" format [7]:\n\n- **Q1** (20 minutes): all drivers set a lap time; the slowest seven are eliminated and locked into the back of the grid [7].\n- **Q2** (15 minutes): the remaining drivers go again, times reset; the slowest seven are eliminated into the middle of the grid [7].\n- **Q3** (10 minutes): the ten fastest drivers compete for the front row, with the best lap taking pole [7].\n\nA few extra notes:\n- If a driver stops their car outside the pit lane and needs physical help, they can't continue in that session [4].\n- If a session is interrupted, it's usually extended so drivers keep the same amount of track time [1].\n\nIn short: each round trims the field, and the final ten battle for the best starting spots.",
+      "answer": "Qualifying decides the starting grid for the race [2]. It's a knockout session with three parts:\n\n- **Q1 (18 min):** All 20 cars go out; the six slowest are eliminated, and their times are wiped [1].\n- **Q2 (15 min):** The remaining 16 cars run; the six slowest are eliminated again [1].\n- **Q3 (13 min):** The final 10 cars set their best lap to decide the top ten grid slots [4].\n\nThe eliminated drivers are then placed on the grid by their best times from the round they were knocked out in [4].\n\nA few extra notes:\n- If a session is stopped (e.g., red flag), it's usually extended so everyone gets the same track time [5].\n- At \"sprint\" weekends, a separate shorter qualifying sets the sprint grid, and race qualifying happens after the sprint [2].\n\nIn short: fastest lap in the final round = pole position (the front row).",
       "tools": [
-        "search_knowledge",
         "search_knowledge"
       ],
       "provider": "groq",
@@ -266,13 +267,13 @@
       "cited": [
         "2026 F1 Sporting Regulations, issue 9",
         "2026 F1 Sporting Regulations, issue 9",
-        "2012 Bahrain Grand Prix"
+        "2026 F1 Sporting Regulations, issue 9",
+        "2026 F1 Sporting Regulations, issue 9"
       ]
     },
     "hist-01": {
-      "answer": "The 2024 Italian Grand Prix was run on 1 September at Monza, Ferrari's home track.\n\n- **Charles Leclerc (Ferrari) won**, starting from 4th on the grid.\n- **Oscar Piastri (McLaren)** finished 2nd, 2.664s behind, and **Lando Norris (McLaren)** took 3rd, 6.153s back.\n- Norris had taken pole position in qualifying, with teammate Piastri second and George Russell (Mercedes) third.\n- Ferrari's other car, driven by Carlos Sainz, finished 4th, so both Ferraris made the podium-adjacent top four.\n- Norris also set the **fastest lap** (81.432s on lap 53).\n- There were no safety car or red flag periods, so the race ran cleanly from start to finish.\n\nIn short: a strong home race for Ferrari, with Leclerc converting a mid-grid start into victory ahead of both McLarens.",
+      "answer": "The 2024 Italian Grand Prix was run at Monza on 1 September 2024.\n\n- **Charles Leclerc (Ferrari) won**, starting from 4th on the grid — a big home victory.\n- **Oscar Piastri (McLaren)** finished 2nd, 2.664s behind, with teammate **Lando Norris** 3rd.\n- Ferrari's **Carlos Sainz** was 4th, and **Lewis Hamilton** 5th.\n- **Max Verstappen (Red Bull)** finished 6th, 37.9s off the pace.\n- **Lando Norris** also set the fastest lap.\n- There were no safety car or red flag periods.\n\nWant me to break down the tyre strategies or show a chart of the points?",
       "tools": [
-        "query_stats",
         "query_stats",
         "query_stats"
       ],
@@ -282,7 +283,7 @@
       "cited": []
     },
     "hist-02": {
-      "answer": "Lewis Hamilton was stripped of his second‑place finish because his car failed the **post‑race plank test**. After the race officials measured the wooden skid‑block (the “plank”) under the car and found it had worn beyond the limit allowed by the regulations, they declared the car illegal and disqualified both Hamilton and Charles Leclerc [1][2].  \n\nThe plank is a thin piece of wood fixed to the underside of every F1 car; it limits how low a car can run. Excessive wear means the car was running too low, giving an aerodynamic advantage. Because the wear was too great, the stewards applied the rule and removed Hamilton’s result from the official classification.",
+      "answer": "Lewis Hamilton was disqualified from the 2023 United States Grand Prix because his car failed a post-race \"plank test\" [1].\n\nHere's what that means in simple terms:\n\n- Every F1 car has a thin, sacrificial strip of material (the \"plank\" or skid block) on the underside of its floor.\n- F1 limits how much this plank can wear down during a race, because it's a safety feature that stops drivers from running their cars too low and scraping the track.\n- After the race, officials measure the plank. If it's worn beyond the allowed limit, the car is disqualified.\n\nHamilton's plank was worn too much, so his second-place finish was erased [2]. Charles Leclerc was also disqualified for the same reason [1].\n\nA few interesting knock-on effects:\n- Lando Norris was promoted to second, Carlos Sainz to third, and Logan Sargeant to tenth, earning his first-ever F1 point [4].\n- Verstappen himself suggested the extra sprint race that weekend may have contributed to the excessive wear [1].",
       "tools": [
         "search_knowledge"
       ],
@@ -291,11 +292,12 @@
       "used_stats": false,
       "cited": [
         "2023 United States Grand Prix",
+        "2023 United States Grand Prix",
         "2023 United States Grand Prix"
       ]
     },
     "hist-03": {
-      "answer": "Max Verstappen won the 2023 Formula One World Championship, finishing with 575 points and 19 race wins — an incredible haul in a 22-race season.",
+      "answer": "**Max Verstappen** won the 2023 Formula One World Drivers’ Championship, finishing the season with 575 points and 19 race wins.",
       "tools": [
         "query_stats"
       ],
@@ -305,23 +307,18 @@
       "cited": []
     },
     "hist-04": {
-      "answer": "Max Verstappen's 2024 São Paulo win was remarkable because he started from 17th on the grid after a five-place penalty for using too many power unit components, and still won in the rain [1]. He recovered eleven places by lap 12, then surged ahead after a safety car restart, setting the fastest lap on 17 different occasions [2][5].\n\nKey facts:\n\n- He beat Esteban Ocon by 19.5 seconds, with Pierre Gasly third [2].\n- It was his and Red Bull's first win since the Spanish Grand Prix [1].\n- It was the first time since 2005 that a driver won from 17th or lower on the grid [4].\n- He also took the fastest lap, earning an extra championship point [2].\n\nMany fans consider it one of his greatest drives [1].",
+      "answer": "Max Verstappen's win at the 2024 São Paulo Grand Prix was remarkable because he started from 17th on the grid and drove all the way through the field to take first place. He also set the fastest lap of the race, which earned him an extra point.\n\nThis victory was his ninth of the 2024 season, helping him secure the Drivers' Championship with 437 points, well ahead of second-placed Lando Norris on 374.",
       "tools": [
         "query_stats",
-        "search_knowledge"
+        "query_stats"
       ],
       "provider": "groq",
       "correct": true,
       "used_stats": true,
-      "cited": [
-        "2024 São Paulo Grand Prix",
-        "2024 São Paulo Grand Prix",
-        "2024 São Paulo Grand Prix",
-        "2024 São Paulo Grand Prix"
-      ]
+      "cited": []
     },
     "hist-05": {
-      "answer": "The 2025 Canadian Grand Prix at Circuit Gilles Villeneuve finished with **George Russell (Mercedes) taking the victory**. He started from pole, led the race and also set the fastest lap (74.119 s on lap 63), earning the full 25 points for the win plus an extra point for the fastest lap.\n\n**Top‑5 finishers**\n\n- 1️⃣ George Russell (Mercedes) – 25 pts  \n- 2️⃣ Max Verstappen (Red Bull) – 18 pts, just **0.228 seconds** behind  \n- 3️⃣ Andrea Kimi Antonelli (Mercedes) – 15 pts, **1.014 seconds** off the leader  \n- 4️⃣ Oscar Piastri (McLaren) – 12 pts, **2.109 seconds** back  \n- 5️⃣ Charles Leclerc (Ferrari) – 10 pts, **3.442 seconds** behind  \n\nThe points‑scoring positions continued down to 10th place, with Lewis Hamilton (Ferrari) sixth and Fernando Alonso (Aston Martin) seventh. No safety‑car periods were recorded, and the race ran its full distance without major incidents.",
+      "answer": "The 2025 Canadian Grand Prix (round 10, at Montreal's Circuit Gilles Villeneuve) ended like this:\n\n- **George Russell (Mercedes)** won from pole position, also taking the fastest lap.\n- **Max Verstappen (Red Bull)** finished 2nd, just 0.228s behind.\n- **Andrea Kimi Antonelli (Mercedes)** took 3rd, 1.014s back.\n- **Oscar Piastri (McLaren)** was 4th, followed by **Charles Leclerc (Ferrari)** 5th.\n- **Lewis Hamilton (Ferrari)** finished 6th, about 10.7s off the winner.\n- **Fernando Alonso (Aston Martin)** was 7th, with **Nico Hülkenberg (Sauber)** 8th.\n- **Esteban Ocon (Haas)** and **Carlos Sainz (Williams)** crossed the line a full lap down in 9th and 10th.\n\nSo it was a clean sweep of the podium's top two spots by Mercedes and Red Bull, with Mercedes taking two of the top three.",
       "tools": [
         "query_stats"
       ],
@@ -331,7 +328,7 @@
       "cited": []
     },
     "hist-06": {
-      "answer": "Lewis Hamilton had a fantastic day at the 2024 British Grand Prix at Silverstone. Starting from 2nd on the grid (the starting lineup), he won the race, beating Max Verstappen by just 1.465 seconds and Lando Norris by 7.547 seconds.\n\nFor his win, he earned the maximum 25 championship points. It was a great home-race victory for the British driver.",
+      "answer": "- **Result:** Lewis Hamilton won the 2024 British Grand Prix, finishing **1st**.  \n- **Starting position:** He started **2nd on the grid** (the spot he qualified in).  \n- **Points earned:** The victory gave him **25 championship points**.  \n- **Gap to 2nd:** He finished **1.465 seconds** ahead of Max Verstappen, who was second.  \n\nIn Formula 1, the *grid* is the order drivers line up for the start, based on qualifying times, and *points* are awarded for the top‑10 finishers to count toward the season championship. Hamilton’s win at Silverstone added a full 25 points to his 2024 tally.",
       "tools": [
         "query_stats"
       ],
@@ -341,7 +338,7 @@
       "cited": []
     },
     "hist-07": {
-      "answer": "- **Winner:** **Charles Leclerc** (Ferrari)  \n\nLeclerc started from pole position and led to the checkered flag, earning 25 points for the victory. The race took place on 26 May 2024 at the Circuit de Monaco.",
+      "answer": "**Charles Leclerc** (Ferrari) won the 2024 Monaco Grand Prix, held on 26 May 2024.\n\nA few highlights:\n- He started from pole position (grid slot 1) and held off the field.\n- Oscar Piastri (McLaren) finished 2nd, 7.152 seconds behind.\n- Carlos Sainz (Ferrari) took 3rd, 7.585 seconds back.\n- Lewis Hamilton (Mercedes) set the fastest lap, even though he finished 7th.\n\nSo it was a strong day for Ferrari, with both their cars on the podium.",
       "tools": [
         "query_stats"
       ],
@@ -351,7 +348,7 @@
       "cited": []
     },
     "hist-08": {
-      "answer": "**McLaren** clinched the 2024 Constructors' Championship.  \n\nThe Constructors' Championship is the season‑long competition where each team's points (earned by both of its drivers in every race) are added together; the team with the most points at the end of the season wins. McLaren topped the final standings with **666 points** and six race wins.",
+      "answer": "**McLaren** clinched the 2024 Constructors' Championship.  \n\nThe Constructors' Championship is the season‑long competition where each team (or “constructor”) earns points based on where their two drivers finish each Grand Prix. The team with the most points at the end of the season wins the title. McLaren topped the standings with 666 points and six race wins.",
       "tools": [
         "query_stats"
       ],
@@ -361,7 +358,7 @@
       "cited": []
     },
     "hist-09": {
-      "answer": "**Max Verstappen** won the 2023 Japanese Grand Prix at Suzuka, finishing first from pole position and also taking the fastest lap. This gave him 26 points (25 for the win plus 1 for the fastest lap).",
+      "answer": "The **winner of the 2023 Japanese Grand Prix** at Suzuka was **Max Verstappen**. He started from pole position and finished first, earning 26 points (including the extra point for the fastest lap).",
       "tools": [
         "query_stats"
       ],
@@ -371,7 +368,7 @@
       "cited": []
     },
     "hist-10": {
-      "answer": "**Carlos Sainz** (Ferrari) won the 2024 Australian Grand Prix at Albert Park, taking his first win since Singapore 2023 [1].\n\nAs for **Max Verstappen**: he started from pole position and led the opening lap, but reported brake issues and was passed by Sainz on lap two [1]. His brakes then failed, forcing him to retire on lap four [1]. It ended his streak of nine consecutive race wins and was his first retirement since the 2022 Australian Grand Prix [2][3].\n\nBehind Sainz, teammate Charles Leclerc finished second for Ferrari's first 1–2 since Bahrain 2022, with Lando Norris third [2].",
+      "answer": "Carlos Sainz (Ferrari) won the 2024 Australian Grand Prix, starting from second on the grid [1].\n\nAs for Max Verstappen: he started from pole position (the fastest qualifying time, which gives the front grid slot) and led the opening lap, but his brakes started failing [1]. He had to retire on lap four, ending his streak of nine consecutive race wins [2]. It was his first retirement since the 2022 Australian Grand Prix [3].\n\nBehind Sainz, teammate Charles Leclerc took second for Ferrari's first 1-2 finish since 2022, with Lando Norris third [1].",
       "tools": [
         "query_stats",
         "search_knowledge"
@@ -386,7 +383,7 @@
       ]
     },
     "hist-11": {
-      "answer": "Franco Colapinto made his Grand Prix debut at the 2024 Italian Grand Prix, driving for Williams [1]. He was brought in from Formula 2 to replace Logan Sargeant, who was dropped for underperforming [3]. Colapinto qualified 18th and finished 12th in the race [3].\n\n(For context: Kimi Antonelli also appeared that weekend, but only in a practice session, so it wasn't his race debut [4].)",
+      "answer": "The driver who made his Grand Prix debut at the 2024 Italian Grand Prix was **Franco Colapinto**[1].",
       "tools": [
         "search_knowledge"
       ],
@@ -394,26 +391,23 @@
       "correct": true,
       "used_stats": false,
       "cited": [
-        "2024 Italian Grand Prix",
-        "2024 Italian Grand Prix",
         "2024 Italian Grand Prix"
       ]
     },
     "hist-12": {
-      "answer": "- **Winner:** George Russell (Mercedes)  \n  He started from pole, kept the lead, and finished the 2026 Australian Grand Prix in Melbourne with a 2.97‑second margin over teammate Kimi Antonelli.  \n- **Podium:** 2nd – Andrea Kimi Antonelli (Mercedes), 3rd – Charles Leclerc (Ferrari)  \n- **Fastest lap:** Max Verstappen (Red Bull) on lap 43, 82.091 s  \n\nThis was the opening race of the 2026 season, marking Russell’s first win of the year and the first time he led the Drivers’ Championship.  \n\n[1] (race_result data)",
+      "answer": "The first race of the 2026 season was the Australian Grand Prix at Albert Park, and **George Russell** took the win for Mercedes. He started from pole and finished 25 points ahead of the field.",
       "tools": [
-        "search_knowledge",
+        "query_stats",
+        "query_stats",
         "query_stats"
       ],
       "provider": "groq",
       "correct": true,
       "used_stats": true,
-      "cited": [
-        "2026 Australian Grand Prix"
-      ]
+      "cited": []
     },
     "hist-13": {
-      "answer": "Max Verstappen (Red Bull) won the 2023 Monaco Grand Prix, starting from pole position. He beat Fernando Alonso (Aston Martin) by about 28 seconds, with Esteban Ocon (Alpine) third.\n\nA fun note: Lewis Hamilton, who finished 4th, also set the fastest lap of the race.",
+      "answer": "**Max Verstappen** won the 2023 Monaco Grand Prix, taking victory from pole position on 28 May 2023. He earned the full 25 points for the win.",
       "tools": [
         "query_stats"
       ],
@@ -423,7 +417,7 @@
       "cited": []
     },
     "hist-14": {
-      "answer": "**George Russell** (Mercedes) won the 2024 Las Vegas Grand Prix, taking victory from pole position. It was his first win on a street circuit and the final race of the 2024 season.",
+      "answer": "The 2024 Las Vegas Grand Prix was won by **George Russell** of Mercedes. He started from pole position (grid slot 1) and took the win, earning 25 championship points.\n\nAs a fun extra: Lando Norris set the fastest lap of the race, but that only adds a bonus point and doesn't affect the winner.",
       "tools": [
         "query_stats"
       ],
@@ -433,7 +427,7 @@
       "cited": []
     },
     "hist-15": {
-      "answer": "**Red Bull Racing** clinched the 2023 Constructors’ Championship, finishing the season with 860 points and 21 race wins.  \n\n*(The Constructors’ Championship is the title awarded to the team that scores the most points over the season, based on both of its drivers’ results.)*",
+      "answer": "Red Bull won the 2023 constructors' championship, finishing with 860 points and 21 race wins.\n\n(The constructors' championship is the title awarded to the team with the most points across the season, based on both of its drivers' results.)",
       "tools": [
         "query_stats"
       ],
@@ -443,7 +437,7 @@
       "cited": []
     },
     "stats-01": {
-      "answer": "**Charles Leclerc** (Ferrari) won the 2024 Italian Grand Prix at Monza. He started fourth on the grid and took the victory, earning 25 points for the win. The race’s fastest lap was set by Lando Norris.",
+      "answer": "Charles Leclerc won the 2024 Italian Grand Prix at Monza, driving for Ferrari. He started from 4th on the grid and took the 25 points for victory.\n\nAs a fun extra: Lando Norris set the fastest lap of the race, but that only earns a bonus point if you finish in the top 10 — so Leclerc kept all the glory.",
       "tools": [
         "query_stats"
       ],
@@ -453,7 +447,7 @@
       "cited": []
     },
     "stats-02": {
-      "answer": "**Pole position at Monza 2024:** Lando Norris (McLaren) secured the fastest qualifying lap and started the race from pole.  \n\n*Pole position* means the driver set the quickest time in qualifying and lines up at the front of the grid for the Grand Prix.",
+      "answer": "Lando Norris (McLaren) took pole position at the 2024 Italian Grand Prix at Monza, setting a best lap of 79.327 seconds.\n\n(Pole position is the fastest time in qualifying, which means the driver starts the race from the front row.)",
       "tools": [
         "query_stats"
       ],
@@ -463,7 +457,7 @@
       "cited": []
     },
     "stats-03": {
-      "answer": "Charles Leclerc scored **327 race points** in 2024 (excluding his 29 sprint points).\n\nThat included 3 wins, 13 podiums, and just 1 retirement across the 24 races.",
+      "answer": "Charles Leclerc scored **327 race points** in 2024, not counting sprints (he had 29 sprint points separately).\n\nThat total came from 3 wins, 13 podiums (finishing in the top 3), and just 1 retirement across the 24 races.",
       "tools": [
         "query_stats"
       ],
@@ -473,7 +467,7 @@
       "cited": []
     },
     "stats-04": {
-      "answer": "**Andrea Kimi Antonelli** is currently on top of the 2026 Drivers’ Championship, sitting in **1st place with 442 points** and **10 race wins** so far.",
+      "answer": "The 2026 drivers' championship is led by **Andrea Kimi Antonelli**, who tops the table with **442 points** and **10 race wins** after 23 rounds.\n\n(For context: the drivers' championship is the season-long points race where each driver earns points for finishing positions in every Grand Prix, and the highest total at the end wins the title.)",
       "tools": [
         "query_stats"
       ],
@@ -483,7 +477,7 @@
       "cited": []
     },
     "stats-05": {
-      "answer": "The 2025 constructors' championship (teams earn points from both drivers' finishing positions each race) finished like this:\n\n- **1st – McLaren**: 833 points, 14 wins\n- **2nd – Mercedes**: 469 points, 2 wins\n- **3rd – Red Bull**: 451 points, 8 wins\n\nMcLaren dominated the season, finishing nearly 370 points clear of Mercedes, while Red Bull edged out a very tight third-place battle.",
+      "answer": "Here are the top three teams in the 2025 constructors' championship (the title awarded to the team with the most points across the season):\n\n- **1st – McLaren**: 833 points, 14 wins\n- **2nd – Mercedes**: 469 points, 2 wins\n- **3rd – Red Bull**: 451 points, 8 wins\n\nMcLaren had a dominant year, finishing well ahead of the field.",
       "tools": [
         "query_stats"
       ],
@@ -493,7 +487,7 @@
       "cited": []
     },
     "stats-06": {
-      "answer": "Max Verstappen won **36 races** between 2023 and 2025.\n\nThat's a huge haul — to put it in perspective, a full season usually has around 24 races, so he won more than a full season's worth of races in each of those three years.\n\nWant me to break it down by year, or show you a chart of his wins?",
+      "answer": "Max Verstappen won **36 races** between 2023 and 2025.\n\nThat's a huge haul — for context, a full season usually has around 24 races, so he won more than a third of every race over those three years. His 2023 season alone was a record-breaking 19 wins, with more added in 2024 and 2025.",
       "tools": [
         "query_stats"
       ],
@@ -503,7 +497,7 @@
       "cited": []
     },
     "stats-07": {
-      "answer": "McLaren won **6 races** in 2024:\n\n- Miami\n- Hungary\n- the Netherlands\n- Azerbaijan\n- Singapore\n- Abu Dhabi\n\nThat was a big step up for the team, which had been struggling in the years just before.",
+      "answer": "McLaren won **6 races** in 2024:\n\n- Miami\n- Hungary\n- the Netherlands\n- Azerbaijan\n- Singapore\n- Abu Dhabi\n\nThat was a big year for them — they finished second in the constructors' championship behind McLaren's rivals, but those six wins showed just how strong their car was.",
       "tools": [
         "query_stats"
       ],
@@ -513,7 +507,7 @@
       "cited": []
     },
     "stats-08": {
-      "answer": "The chart above shows their finishing positions across the 2024 season, making it easy to see how often each driver crossed the line in front of the other.",
+      "answer": "The chart above shows their finishing positions across the 2024 season, so you can see the head-to-head pattern race by race.",
       "tools": [
         "query_stats",
         "make_chart"
@@ -524,7 +518,7 @@
       "cited": []
     },
     "stats-09": {
-      "answer": "At the 2024 Italian Grand Prix at Monza, Oscar Piastri ran a two-stop strategy:\n\n- **Medium tyres** for laps 1–16\n- **Hard tyres** for laps 17–38\n- **Hard tyres** again for laps 39–53\n\nHe finished the race in 2nd place. (Tyre compounds are labelled Soft, Medium and Hard, with Hard being the most durable but slowest.)",
+      "answer": "At the 2024 Italian Grand Prix at Monza, Oscar Piastri (who finished 2nd) used a two-stop strategy:\n\n- **Medium tyres** (a mid-soft compound) for laps 1–16\n- **Hard tyres** (the toughest compound) for laps 17–38\n- **Hard tyres** again for laps 39–53\n\nSo he started on Mediums, then switched to Hards for the rest of the race, with two pit stops in total.",
       "tools": [
         "query_stats"
       ],
@@ -534,7 +528,7 @@
       "cited": []
     },
     "stats-10": {
-      "answer": "The safety car came out on **lap 66** of the 2025 Canadian Grand Prix and stayed on track for 5 laps.\n\n(For context: a safety car is an official car that leads the field at reduced speed after an incident, letting it regroup safely before racing resumes.)",
+      "answer": "The safety car came out on **lap 66** of the 2025 Canadian Grand Prix and stayed out for 5 laps.\n\n(For context: a safety car is an official car that leads the field at reduced speed after an incident, so drivers can't overtake while it's out.)",
       "tools": [
         "query_stats"
       ],
@@ -544,7 +538,7 @@
       "cited": []
     },
     "stats-11": {
-      "answer": "Charles Leclerc's fastest lap at the 2024 Italian Grand Prix at Monza was **1:23.226**, set on lap 33.\n\nFor context, he actually won that race, but the overall fastest lap of the day went to Lando Norris (1:21.432).",
+      "answer": "Charles Leclerc's fastest lap at the 2024 Italian Grand Prix at Monza was **1:23.226** (83.226 seconds), set on lap 33.\n\nFun fact: he actually won that race, but the overall fastest lap of the day went to Lando Norris (1:21.432), who earned the extra point for it.",
       "tools": [
         "query_stats",
         "query_stats"
@@ -555,7 +549,7 @@
       "cited": []
     },
     "stats-12": {
-      "answer": "The 2026 season has already wrapped up — the final race was the Abu Dhabi Grand Prix at Yas Marina Circuit on 6 December 2026.\n\nThere's no next race scheduled in our data yet, since the 2027 calendar hasn't been loaded. So for now, it's the off-season! If you'd like, I can look up how the 2026 championship ended or recap any race from the season.",
+      "answer": "The 2026 season is already over — the last race was the Abu Dhabi Grand Prix at Yas Marina Circuit on 6 December 2026.\n\nThere's no next race in our schedule yet, since the 2027 calendar hasn't been loaded. Once it's published, I can tell you the date and venue of the season opener.",
       "tools": [
         "query_stats"
       ],
@@ -565,7 +559,7 @@
       "cited": []
     },
     "stats-13": {
-      "answer": "Fernando Alonso (Aston Martin) finished second at the 2023 Monaco Grand Prix, 27.921 seconds behind winner Max Verstappen. He started from second on the grid and scored 18 points for the podium finish.",
+      "answer": "Fernando Alonso (Aston Martin) finished second at the 2023 Monaco Grand Prix, 27.921 seconds behind winner Max Verstappen. He started from second on the grid and took home 18 championship points for the podium finish.",
       "tools": [
         "query_stats"
       ],
@@ -575,7 +569,7 @@
       "cited": []
     },
     "stats-14": {
-      "answer": "Max Verstappen (Red Bull) finished second at the 2025 Canadian Grand Prix, just 0.228 seconds behind winner George Russell (Mercedes). It was a very close finish at the Circuit Gilles Villeneuve in Montreal!",
+      "answer": "Max Verstappen (Red Bull) finished second at the 2025 Canadian Grand Prix, just 0.228 seconds behind winner George Russell (Mercedes). It was a very close finish!",
       "tools": [
         "query_stats"
       ],
@@ -585,7 +579,7 @@
       "cited": []
     },
     "stats-15": {
-      "answer": "Lewis Hamilton's average finishing position in 2025 was **7th**.\n\nA few notes on how that works out:\n\n- He finished 21 of the 24 races, with the other three being a retirement (Dutch GP), a retirement (São Paulo GP), and a disqualification (Chinese GP).\n- His best finishes were four 4th places (Emilia Romagna, Austria, Britain, and the United States).\n- He scored 135 race points but no wins or podiums that year.\n\nSo on average he was a mid-pack finisher for Ferrari in 2025.",
+      "answer": "Lewis Hamilton's average finishing position in 2025 was **7th**.\n\nA few notes on that number:\n- He finished 21 of the 24 races, with 3 retirements (Dutch, São Paulo) and one disqualification (China).\n- His best finishes were four 4th places (Emilia Romagna, Austria, Britain, USA), and his worst were two 12ths (Hungary, Qatar).\n- He scored 135 race points but no wins or podiums.\n\nSo on average he crossed the line 7th — a solid mid-pack season for him in his first year at Ferrari.",
       "tools": [
         "query_stats"
       ],
@@ -595,7 +589,7 @@
       "cited": []
     },
     "stats-16": {
-      "answer": "Lando Norris finished **13 podiums** in 2024 (a podium means finishing 1st, 2nd or 3rd in a race).\n\nThat included **4 wins** — Miami, the Dutch GP, Singapore and Abu Dhabi — plus 9 more top-3 finishes. He also scored 30 points in sprint races, and finished the season with 344 race points, no retirements and an average finish of 4.29.",
+      "answer": "Lando Norris finished **13 podiums** in 2024 (a podium means finishing 1st, 2nd or 3rd).\n\nThat included **4 wins** — Miami, the Dutch GP, Singapore and Abu Dhabi — plus 9 other top-three finishes. He scored 344 race points in total, finishing second in the drivers' championship behind Max Verstappen.",
       "tools": [
         "query_stats"
       ],
@@ -605,7 +599,7 @@
       "cited": []
     },
     "stats-17": {
-      "answer": "**Lando Norris** (McLaren) set the fastest lap of the 2024 Italian Grand Prix at Monza, clocking 1:21.432 on lap 53.\n\nFun fact: he finished 3rd that day, behind teammate Oscar Piastri and winner Charles Leclerc. The fastest lap earns an extra championship point, which helped his season total.",
+      "answer": "**Lando Norris** (McLaren) set the fastest lap at the 2024 Italian Grand Prix at Monza, clocking 1:21.432 on lap 53.\n\nFun fact: he finished 3rd that day, so the fastest-lap bonus point (awarded to the driver with the quickest lap who finishes in the top 10) went to him on top of his podium points.",
       "tools": [
         "query_stats"
       ],
@@ -615,7 +609,7 @@
       "cited": []
     },
     "stats-18": {
-      "answer": "Ferrari won **6 races** between 2023 and 2025:\n\n- 2023: Singapore\n- 2024: Australia, Monaco, Italy, United States, Mexico City\n\nSo all but one of those wins came in 2024, when Ferrari had a particularly strong season.",
+      "answer": "Ferrari won **6 races** between 2023 and 2025:\n\n- 2023: Singapore\n- 2024: Australia, Monaco, Italy, United States, Mexico City\n\nAll five 2024 wins came in a single season, while 2023 and 2025 each had just one (Singapore in 2023, none in 2025).",
       "tools": [
         "query_stats"
       ],
@@ -625,7 +619,7 @@
       "cited": []
     },
     "stats-19": {
-      "answer": "The chart above shows how their race finishes compared across the 2024 season — Verstappen finished ahead of Hamilton in 15 races to Hamilton's 8.",
+      "answer": "The chart above shows how their race finishes compared across the 2024 season, with Verstappen finishing ahead of Hamilton in 15 races to Hamilton's 8.",
       "tools": [
         "query_stats",
         "make_chart"
@@ -636,7 +630,7 @@
       "cited": []
     },
     "stats-20": {
-      "answer": "**Max Verstappen** clinched the 2024 Drivers’ Championship, finishing the season with **437 points**. This total gave him a comfortable lead over the rest of the field, securing his fourth consecutive title. 🚀",
+      "answer": "- **Champion:** Max Verstappen  \n- **Points total:** 437 points  \n\nVerstappen secured the 2024 Drivers’ Championship with a dominant season, finishing on the podium in almost every race and taking nine victories. His 437 points gave him a comfortable lead over the rest of the field.",
       "tools": [
         "query_stats"
       ],
@@ -646,7 +640,7 @@
       "cited": []
     },
     "stats-21": {
-      "answer": "The 2008 Brazilian Grand Prix was won by **Felipe Massa** of Ferrari. He started from pole position (grid slot 1) and also set the fastest lap of the race.\n\nIt was a memorable home victory for the Brazilian driver, who took the win at the Autódromo José Carlos Pace in Interlagos.",
+      "answer": "The 2008 Brazilian Grand Prix was won by **Felipe Massa** of Ferrari. He started from pole position (grid slot 1) and finished ahead of Fernando Alonso (Renault, +13.298s) and his Ferrari teammate Kimi Räikkönen (+16.235s). Massa also set the fastest lap of the race.",
       "tools": [
         "query_stats"
       ],
@@ -656,7 +650,7 @@
       "cited": []
     },
     "stats-22": {
-      "answer": "Lewis Hamilton won the 2008 drivers' championship. He finished with 98 points, just 1 point ahead of his teammate Felipe Massa (97 points), in one of the closest title races in F1 history.",
+      "answer": "Lewis Hamilton won the 2008 drivers' championship with 98 points, just 1 point ahead of Felipe Massa (97). It was one of the closest title finishes in F1 history, decided on the final race in Brazil. Kimi Räikkönen finished third on 75 points.",
       "tools": [
         "query_stats"
       ],
@@ -666,9 +660,8 @@
       "cited": []
     },
     "stats-23": {
-      "answer": "Lewis Hamilton's fastest lap at the 2008 Brazilian Grand Prix was **1:14.159** (74.159 seconds), set on lap 31.\n\nFor context, the race's overall fastest lap was Felipe Massa's 1:13.736, so Hamilton was about 0.4 seconds off the pace. Hamilton finished 5th in that race, which was the final round of the 2008 season.",
+      "answer": "Lewis Hamilton's fastest lap at the 2008 Brazilian Grand Prix was **1:14.159**, set on lap 31.\n\nFor context, his average (median) lap time under normal racing conditions that day was about 1:15.315, so his best lap was roughly a second quicker than his typical pace.",
       "tools": [
-        "query_stats",
         "query_stats"
       ],
       "provider": "groq",
@@ -677,8 +670,9 @@
       "cited": []
     },
     "stats-24": {
-      "answer": "I’m sorry—I couldn’t find the number of pit stops Felipe Massa made at the 2008 Brazilian Grand Prix in the available data. The TrackSync database only records pit‑stop details from 2011 onward, and there’s no reliable source for that specific race.",
+      "answer": "I couldn't find that number. Our pit-stop records only go back to 2011, so the 2008 Brazilian Grand Prix isn't covered.\n\nWhat I can confirm: Felipe Massa won that race from pole position, beating Fernando Alonso by 13.3 seconds, and also set the fastest lap. But the exact count of his pit stops isn't in our data, so I won't guess.",
       "tools": [
+        "query_stats",
         "query_stats"
       ],
       "provider": "groq",
@@ -697,7 +691,7 @@
       "cited": []
     },
     "stats-26": {
-      "answer": "The 2010 drivers' championship was won by **Sebastian Vettel**, who finished with **256 points** and 5 race wins.",
+      "answer": "Sebastian Vettel won the 2010 Formula 1 Drivers’ Championship, finishing the season with **256 points**.",
       "tools": [
         "query_stats"
       ],
@@ -707,7 +701,7 @@
       "cited": []
     },
     "stats-27": {
-      "answer": "Jenson Button made **6 pit stops** at the 2011 Canadian Grand Prix.\n\nThat's a lot for a single race (most drivers stop just 1–2 times), but it reflects the chaotic conditions that day: heavy rain and multiple safety car periods forced many drivers to change tyres repeatedly. Button's extra stops helped him win the race, finishing first.",
+      "answer": "Jenson Button made **6 pit stops** at the 2011 Canadian Grand Prix, which he won.\n\nThat's a lot of stops for one race! It happened because the race was interrupted several times by safety cars (a slow car that leads the field after an incident, letting drivers pit safely). Each time the race restarted, Button pitted again, which is why his race was split into seven short stints (a stint is the stretch of laps between pit stops).",
       "tools": [
         "query_stats"
       ],
@@ -717,17 +711,17 @@
       "cited": []
     },
     "stats-28": {
-      "answer": "I'm sorry, but I can't give you that. Our safety car data only starts from the 2023 season, so the 2012 Brazilian Grand Prix isn't covered. I'd rather tell you that than guess at lap numbers.\n\nIf you'd like, I can look up the 2012 race results, or the safety car periods for a more recent race instead.",
+      "answer": "I’m sorry, but the safety‑car data for the 2012 Brazilian Grand Prix isn’t available in our database.",
       "tools": [
         "query_stats"
       ],
       "provider": "groq",
-      "correct": true,
+      "correct": false,
       "used_stats": true,
       "cited": []
     },
     "stats-29": {
-      "answer": "Fernando Alonso (Ferrari) finished second at the 2012 Brazilian Grand Prix, 2.754 seconds behind winner Jenson Button (McLaren).",
+      "answer": "- **Fernando Alonso** finished **second** in the 2012 Brazilian Grand Prix, 2.754 seconds behind Jenson Button.  \n  He was driving for Ferrari and started from 7th on the grid.  \n\nThis result is taken from the official race classification.",
       "tools": [
         "query_stats"
       ],
@@ -737,51 +731,48 @@
       "cited": []
     },
     "hist-16": {
-      "answer": "It was one of F1's most dramatic finishes. Heading into the final race, Hamilton led the championship by seven points, so he only needed to finish fifth or higher to be champion [2].\n\nThe race started in the rain, but as the track dried, Ferrari's Felipe Massa pulled away to win [5]. Hamilton, starting fourth, ran wide in the wet on lap 69 and dropped to sixth [1].\n\nOn the final lap, Hamilton and Sebastian Vettel both passed Timo Glock for fifth in the closing corners, with Glock's dry tyres sliding on the wet track [1]. Hamilton finished fifth, just one point ahead of Massa in the final standings (98 to 97), clinching the title by a single point [1].\n\nIt was a huge moment: Hamilton became the youngest world champion until Sebastian Vettel broke the record in 2010 [1].",
+      "answer": "Lewis Hamilton secured the 2008 Drivers’ Championship in the final race in São Paulo by finishing **fifth** – the minimum position that gave him the four points needed to stay ahead of Felipe Massa by a single point.  \n- **Championship context**: Hamilton entered the race 7 points clear (94 vs. 87). A 5th‑place finish gave him 4 points, keeping him 1 point ahead; anything lower would have let Massa win on points and count‑back.  \n- **Race drama**: Heavy rain fell on lap 69, turning the track slippery. Hamilton was battling Sebastian Vettel for 5th and was told over the radio to overtake Timo Glock, who was struggling on wet tyres.  \n- **Final lap**: Hamilton passed Glock in the last corners, finished 5th, and the championship slipped to him by a single point.  \n\nThus, a last‑lap overtaking move in wet conditions gave Hamilton the 4 points he needed to clinch the title.  \n[1] [2]",
       "tools": [
-        "query_stats",
-        "query_stats",
-        "search_knowledge"
+        "search_knowledge",
+        "query_stats"
       ],
       "provider": "groq",
       "correct": true,
       "used_stats": true,
       "cited": [
-        "2008 Brazilian Grand Prix",
         "2008 Brazilian Grand Prix",
         "2008 Brazilian Grand Prix"
       ]
     },
     "hist-17": {
-      "answer": "Fernando Alonso started the season as the championship leader with 246 points.  \nIn the final race he needed a win (25 points) to stay ahead of Sebastian Vettel, who had 231 points.  \nAlonso finished **7th** in the Abu Dhabi Grand Prix, earning only **6 points**[1].  \nVettel won the race, taking **25 points** and moving from 231 to 256, while Alonso’s 246 + 6 = 252[2].  \nThe 4‑point gap meant Vettel became champion, and Alonso lost the title by the narrowest margin.  \nSo the key reason: Alonso’s 7th‑place finish gave him too few points to overtake Vettel, who won the race.",
+      "answer": "Fernando Alonso was 246 points before the final race, 15 points ahead of Sebastian Vettel and 24 points ahead of Lewis Hamilton.  \nIn Abu Dhabi he finished **7th** for 6 points, while Vettel won the race (25 points) and Hamilton finished second (18 points).  \nThat gave Vettel a total of 231 + 25 + 18 = 274 points, 28 points more than Alonso’s 252 points, so the championship slipped to Red Bull.  \nAlonso would have needed at least 10 points (a podium) to stay ahead, but the race result left him short.  \n\n**Key stats**  \n- Abu Dhabi result: Vettel 1st, Hamilton 2nd, Alonso 7th【query_stats‑race_result】  \n- Alonso’s season total: 252 points, 7th place in Abu Dhabi【query_stats‑driver_season】",
       "tools": [
+        "search_knowledge",
+        "search_knowledge",
         "query_stats",
-        "query_stats",
-        "search_knowledge"
+        "query_stats"
       ],
       "provider": "groq",
       "correct": false,
       "used_stats": true,
-      "cited": [
-        "2010 Abu Dhabi Grand Prix",
-        "2010 Abu Dhabi Grand Prix"
-      ]
+      "cited": []
     },
     "hist-18": {
-      "answer": "- The race was **interrupted by torrential rain**, forcing a red‑flag (suspension) that lasted more than two hours before the cars could restart[1].  \n- Because of the long stoppage and many safety‑car periods (six in total), the event lasted **4 h 4 min 39 s**, making it the **longest Formula 1 race ever**[4].  \n- The heavy rain and safety‑car laps reduced the overall pace, so the winner’s **average speed was only 74.9 km/h**, the lowest for a Grand Prix victory[4].  \n- Jenson Button needed **five pit stops** (plus a drive‑through penalty), the most stops ever by a world‑championship race winner[4].  \n\n*Safety car*: a car that leads the field at reduced speed while the track is unsafe, bunching the cars together.  \n*Pit stop*: a brief stop in the pit lane for tyre changes, refuelling (now banned) or repairs.",
+      "answer": "The 2011 Canadian Grand Prix was famous for being the longest race in Formula 1 history, lasting over four hours due to torrential rain [1][3]. \n\nThe race began behind the **safety car** (a car that slows down the field when the track is dangerous) because of standing water [1][4]. Heavy downpours soon forced a red flag, suspending the race for over two hours [1][3]. \n\nMcLaren driver Jenson Button had a chaotic afternoon: he collided with teammate Lewis Hamilton [1], had a **pit stop** (stopping for tires and fuel) penalty, dropped to last place, and then staged a stunning comeback. On the very final lap, he pressured leader Sebastian Vettel into a mistake, passing him to win an unforgettable race [1].",
       "tools": [
         "search_knowledge"
       ],
-      "provider": "groq",
+      "provider": "gemini",
       "correct": true,
       "used_stats": false,
       "cited": [
+        "2011 Canadian Grand Prix",
         "2011 Canadian Grand Prix",
         "2011 Canadian Grand Prix"
       ]
     },
     "hist-19": {
-      "answer": "The 2009 Formula One World Championship was won by **Jenson Button**, driving for **Brawn GP**. He finished the season with 95 points and 6 race wins.\n\nIt was a remarkable year for Button and Brawn, as the team had only recently rebranded from Honda after the Japanese manufacturer pulled out of F1. Button's consistent performances throughout the season, including a crucial win at the final race in Abu Dhabi, secured him the title.",
+      "answer": "The 2009 Formula One World Championship was won by **Jenson Button**, driving for **Brawn GP**.\n\nHe finished the season with 95 points and 6 race wins, edging out Sebastian Vettel (Red Bull, 84 points) by 11 points. It was a memorable title fight, with Button clinching the championship in the final race in Abu Dhabi.",
       "tools": [
         "query_stats"
       ],
@@ -791,7 +782,7 @@
       "cited": []
     },
     "hist-20": {
-      "answer": "The 2012 Formula One World Championship was won by **Sebastian Vettel**, driving for Red Bull. He finished the season with 281 points and 5 race wins, comfortably ahead of the rest of the field.\n\nFor context, the \"World Championship\" is the title given to the driver (and separately, the team) who accumulates the most points across all the races in a season.",
+      "answer": "The 2012 Formula One World Championship was won by **Sebastian Vettel**, driving for Red Bull.\n\nHe finished the season with 281 points and 5 race wins, edging out Ferrari's Fernando Alonso (278 points) by just 3 points — one of the closest title fights in recent memory. Kimi Räikkönen, also with Ferrari, took third on 207 points.\n\nIn F1, the \"World Champion\" is the driver with the most points across all 20 races of the season, with more points awarded for higher finishing positions (25 for a win, down to 1 for 10th place).",
       "tools": [
         "query_stats"
       ],

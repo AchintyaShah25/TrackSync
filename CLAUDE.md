@@ -160,8 +160,10 @@ Seasons 2008-2022 (decisions 0039, 0045, 0046) are built, deployed and backfille
 (done 2026-12-20: seven ETL runs, database 136 MB of 500). To reload or extend old seasons,
 use the ETL workflow's `seasons` input (one run at a time, ~5 h each, newest first,
 `--missing-only` resumes). Old season pages render on demand (only 2023+ are pre-built,
-decision 0047); the daily `--rag` cron is still embedding their knowledge-base chunks
-(if GitHub skips a day, run the ETL workflow with `rag` ticked).
+decision 0047). The production knowledge base is fully embedded (8,869 chunks, 2026-12-28);
+the daily `--rag` cron embeds new documents. A run is complete only when its `run ok` line
+has neither `rag_deferred` nor `rag_embed_failed` (decision 0056); if GitHub skips a day,
+run the ETL workflow with `rag` ticked. Chat eval 2026-12-28: retrieval 97%, correctness 92%.
 Render rebuilds the API on every push to main after CI passes (no build filter, decision
 0048); if a deploy still seems missing, the GitHub deployments list shows what Render
 deployed. Open from M3:
