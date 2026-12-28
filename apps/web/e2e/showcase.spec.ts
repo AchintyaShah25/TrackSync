@@ -81,7 +81,7 @@ for (const scheme of ["light", "dark"] as const) {
       const errors = watchErrors(page);
       await page.goto("/how-its-built");
       await expect(page.getByRole("heading", { level: 1, name: "How it's built" })).toBeVisible();
-      for (const name of ["Architecture", "How the main features work", "Key tradeoffs", "By the numbers", "Data and licences"]) {
+      for (const name of ["Architecture", "How the main features work", "Built after the core", "Key tradeoffs", "By the numbers", "Data and licences"]) {
         await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
       }
       const diagram = page.getByRole("img", { name: /Data flows left to right/ });
@@ -90,6 +90,12 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page.getByRole("link", { name: "Decision 0004" })).toHaveAttribute(
         "href",
         "https://github.com/AchintyaShah25/TrackSync/blob/main/docs/decisions/0004-session-data-from-openf1.md",
+      );
+      // The v2 features (built after Milestone 4) link to something to try and to their decision.
+      await expect(page.getByRole("link", { name: "Drive Monza" })).toHaveAttribute("href", "/play/monza");
+      await expect(page.getByRole("link", { name: "Decision 0056" })).toHaveAttribute(
+        "href",
+        "https://github.com/AchintyaShah25/TrackSync/blob/main/docs/decisions/0056-embedding-cutoffs-and-filtered-search.md",
       );
       await expect(page.getByRole("contentinfo").getByRole("link", { name: "How it's built" })).toBeVisible();
       await noHorizontalOverflow(page);

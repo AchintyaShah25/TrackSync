@@ -18,6 +18,7 @@ const FEATURES = [
       "The ETL downloads each session from OpenF1 and stores laps, tyre stints and each driver's fastest lap. Telemetry (about 3.7 samples a second) is resampled to 300 points a lap, so a two-driver comparison is about 6 KB.",
       "Seasons 2008-2022 come from Jolpica: lap times, positions and pit stops, but no telemetry or tyre compounds. Each race reports which data it has, and its page shows only the tabs it can fill; the lap chart for a whole race is about 6 KB.",
       "Showcase pages are built at deploy time with their data inside and refreshed daily, so the first chart appears instantly even while the API is asleep.",
+      "Later additions read the same stored laps: a race pace box plot per driver and teammate head-to-heads on every season page, back to 2008.",
     ],
     link: { href: "/races/2024/16/telemetry?session=Q&drivers=VER,NOR", label: "Open the Monza telemetry" },
   },
@@ -36,6 +37,45 @@ const FEATURES = [
       `On a ${METRICS.chat.questions}-question test set, retrieval finds the right source in the top 5 for ${METRICS.chat.retrievalHitAt5}% of rules and history questions, ${METRICS.chat.statsToolCompliance}% of stats answers use the stats tool, and ${METRICS.chat.correctness}% of answers contain the expected facts.`,
     ],
     link: { href: "/chat", label: "Ask the assistant" },
+  },
+];
+
+const BEYOND = [
+  {
+    title: "Race replay",
+    body: [
+      "Every car is placed on the track map from its lap times, moving along the race's fastest lap, so a whole race replays from about the same small data as the lap chart. A timing tower and a safety-car badge follow the running order.",
+      "No position feed is stored: the replay is reconstructed in the browser, for every race from 2023.",
+    ],
+    link: { href: "/races/2024/16/replay", label: "Replay the 2024 Italian GP" },
+    file: "0052-race-replay-from-lap-times.md",
+  },
+  {
+    title: "Predictions",
+    body: [
+      "Signed-in fans pick the podium and the fastest lap before lights out, and score points once results load. The API is the only writer: row-level security lets users read only their own picks, and a database trigger refuses late ones as a backstop.",
+      "Scores are computed when the leaderboard is read, so a corrected result fixes every score at once. Nicknames are checked against a word list before they appear.",
+    ],
+    link: { href: "/predict", label: "Open the prediction game" },
+    file: "0053-prediction-leaderboard.md",
+  },
+  {
+    title: "Racing game",
+    body: [
+      "A top-down time trial on the real circuit outlines, scaled to metres, against a ghost of the real pole lap. The physics constants live in the API and travel with each track, so the server's lap checks use the same numbers: its best possible lap sets the floor for a plausible saved lap.",
+      "Handling v2 steers as a share of the grip available, so a held key takes a fast corner at the limit and a tap is a small correction. The view turns with the car, and boards mark each braking zone, computed from the ideal lap.",
+    ],
+    link: { href: "/play/monza", label: "Drive Monza" },
+    file: "0058-game-handling-v2.md",
+  },
+  {
+    title: "Fan verdict",
+    body: [
+      "A driver-of-the-day vote and a 1-5 race rating, open from 2 to 72 hours after lights out. It was chosen over a post-race chat room: the same reason to come back after a race, with no free text to moderate.",
+      "Only totals are shown, to voters once they have voted and to everyone when voting closes. It opens with the first race of 2027.",
+    ],
+    link: null,
+    file: "0055-fan-verdict.md",
   },
 ];
 
@@ -75,6 +115,26 @@ const TRADEOFFS = [
     body: "Conversations are kept in the visitor's browser, not on the server. Only daily usage counters are stored, which keeps the free database small and the privacy story simple.",
     file: "0032-chat-history-in-browser-and-usage-limits.md",
   },
+  {
+    title: "Votes instead of a chat room",
+    body: "A post-race community chat would have needed moderation, legal care and enough people to not feel empty. A vote and a rating give fans the same reason to return after a race, with nothing anyone has to police.",
+    file: "0055-fan-verdict.md",
+  },
+  {
+    title: "One set of physics for the game and the server",
+    body: "The racing game's handling constants are served with each track, and the server uses them to work out the fastest possible lap. Time-trial checks can't drift from the game, and changing the physics starts fresh boards.",
+    file: "0054-racing-game.md",
+  },
+  {
+    title: "Count unfinished work as unfinished",
+    body: "An evaluation against production found rules retrieval at 53%: the quota had run out midway through embedding a regulation document, and the ETL reported success. The fix was in the reporting as much as the data; retrieval is now 97%.",
+    file: "0056-embedding-cutoffs-and-filtered-search.md",
+  },
+  {
+    title: "A monthly check that keeps the schedules alive",
+    body: "GitHub turns off scheduled workflows after 60 days without activity. A monthly health check tests the live site, data and embeddings, commits its report (which keeps the repository active) and opens an issue when something fails.",
+    file: "0057-monthly-health-check.md",
+  },
 ];
 
 const fmtDate = (iso: string) =>
@@ -113,6 +173,10 @@ export default function HowItsBuiltPage() {
           design constraint: an API that sleeps, a 500 MB database, rate-limited AI models.
           This page shows how the parts fit and what those limits shaped.
         </p>
+        <p className="text-muted">
+          After the core it grew a race replay, a prediction game with leaderboards, a racing
+          game on the real circuits and a fan vote, all under the same constraints.
+        </p>
       </header>
 
       <section aria-labelledby="architecture" className="flex flex-col gap-4">
@@ -134,6 +198,32 @@ export default function HowItsBuiltPage() {
               <Link href={f.link.href} className={`mt-auto text-sm ${linkClass}`}>
                 {f.link.label}
               </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="beyond" className="flex flex-col gap-4">
+        <SectionTitle id="beyond">Built after the core</SectionTitle>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {BEYOND.map((f) => (
+            <div key={f.title} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
+              <h3 className="font-medium">{f.title}</h3>
+              {f.body.map((p) => (
+                <p key={p.slice(0, 24)} className="text-sm text-muted">
+                  {p}
+                </p>
+              ))}
+              <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                {f.link ? (
+                  <Link href={f.link.href} className={linkClass}>
+                    {f.link.label}
+                  </Link>
+                ) : null}
+                <a href={decisionUrl(f.file)} className={linkClass} rel="noreferrer">
+                  Decision {f.file.slice(0, 4)}
+                </a>
+              </p>
             </div>
           ))}
         </div>

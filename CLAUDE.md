@@ -151,6 +151,9 @@ decision 0052) and the prediction leaderboard (`/predict`, moderated nicknames; 
 The racing game with time trials (`/play`, decision 0054) is built (2026-12-22): every v2
 backlog item is done. Its `time_trials` migration, like the predictions one, must reach
 production (`supabase login`, then `db push --remote=<ref>`) before the API deploy.
+Game handling v2 (decision 0058, 2026-12-28): grip-relative steering, car-up camera, brake
+boards, touch drag pad, physics version 2. The game pages are pre-built with the track data,
+so any physics change ships API first, then web once Render is live.
 The fan verdict (driver of the day vote + 1-5 race rating, 2-72 h after lights out; decision
 0055, chosen over a free-text community chat) is built (2026-12-26) and opens with the first
 2027 race. Its `race_votes` migration must reach production before the API deploy too; from

@@ -8,9 +8,9 @@ const BOXES: Record<string, Box> = {
   sources: { id: "sources", title: "Data sources", lines: ["OpenF1: laps, telemetry", "Jolpica-F1: results", "FIA rules, Wikipedia"] },
   etl: { id: "etl", title: "ETL · GitHub Actions", lines: ["Daily + weekly cron", "Fits the race model", "Embeds documents"], ours: true },
   db: { id: "db", title: "Supabase", lines: ["Postgres + pgvector", "Auth (magic link)", "Row-level security"] },
-  api: { id: "api", title: "API · FastAPI, Render", lines: ["Read endpoints", "Race simulator", "Chat agent + tools"], ours: true },
+  api: { id: "api", title: "API · FastAPI, Render", lines: ["Reads, votes, laps", "Race simulator", "Chat agent + tools"], ours: true },
   llm: { id: "llm", title: "LLM providers", lines: ["Groq models in turn", "Gemini as fallback"] },
-  web: { id: "web", title: "Web · Next.js, Vercel", lines: ["Static showcase pages", "Charts, chat, sign-in"], ours: true },
+  web: { id: "web", title: "Web · Next.js, Vercel", lines: ["Static showcase pages", "Charts, chat, games"], ours: true },
 };
 
 type Placed = Box & { x: number; y: number; w: number; h: number };

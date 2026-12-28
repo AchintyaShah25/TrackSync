@@ -96,7 +96,7 @@ the project most:
 | Chat: answers with the expected facts | **92%** of 66 answered | 2026-12-28, production |
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
-| Database size | 136 MB of the 500 MB free tier (2008-2026) | 2026-12-20 |
+| Database size | 203 MB of the 500 MB free tier (2008-2026, knowledge base embedded) | 2026-12-28 |
 | Automated tests | 274 Python, 86 unit, 166 browser (axe checks included) | 2026-12-28 |
 | Production health | checked monthly: API, web, chat, database, embeddings, results, workflows | [docs/health.md](docs/health.md) |
 

@@ -33,8 +33,8 @@ export const METRICS = {
     simulateP95Ms: 346, // 2 strategies x 500 simulated races
   },
   database: {
-    asOf: "2026-12-20",
-    usedMb: 136, // production: 387 events (2008-2026) and the knowledge base
+    asOf: "2026-12-28",
+    usedMb: 203, // production, from the health check: 2008-2026 races and 8,869 embedded chunks
     limitMb: 500, // Supabase free tier
   },
   lighthouse: {
