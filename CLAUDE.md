@@ -164,6 +164,9 @@ decision 0047). The production knowledge base is fully embedded (8,869 chunks, 2
 the daily `--rag` cron embeds new documents. A run is complete only when its `run ok` line
 has neither `rag_deferred` nor `rag_embed_failed` (decision 0056); if GitHub skips a day,
 run the ETL workflow with `rag` ticked. Chat eval 2026-12-28: retrieval 97%, correctness 92%.
+A monthly health check (`.github/workflows/health.yml`, decision 0057; `make health` locally)
+commits `docs/health.md` on the 1st and opens a `health` issue on failure; its commit also
+keeps the scheduled workflows alive. Check-in: confirm the 2027-02-01 run still fired.
 Render rebuilds the API on every push to main after CI passes (no build filter, decision
 0048); if a deploy still seems missing, the GitHub deployments list shows what Render
 deployed. Open from M3:

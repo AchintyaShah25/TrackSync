@@ -233,6 +233,10 @@ Free-tier limits change often; re-check provider pricing pages before each miles
   day vote and a 1-5 race rating per signed-in fan, open from 2 h to 72 h after lights out;
   the split shows after you vote and to everyone at close; a season "Fan ratings" chart.
   Opens with the first 2027 race. Built 2026-12-26
+- [x] Monthly health check (decision 0057): a scheduled workflow checks the live API, web
+  app and chat, database size, knowledge-base embeddings, results freshness and workflow
+  states; commits `docs/health.md` (keeping schedules alive) and opens a `health` issue on
+  failure. Built 2026-12-28
 
 ## 9. Open decisions
 

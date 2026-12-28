@@ -1,0 +1,95 @@
+name: Health
+
+# Monthly production health check (decision 0057): live API, web and chat, database size,
+# knowledge-base embeddings, results freshness, and workflow states. The report is
+# committed to docs/health.md every run, which also keeps the repo active: GitHub disables
+# scheduled workflows in public repos after 60 days without activity. A failure opens (or
+# comments on) an issue labelled `health` and turns the run red.
+on:
+  schedule:
+    - cron: "17 13 1 * *" # the 1st of each month, 13:17 UTC (off the hour: fewer delays)
+  workflow_dispatch:
+    inputs:
+      force_fail:
+        description: "Add a failing check, to test the issue path"
+        type: boolean
+        default: false
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+permissions:
+  contents: write # commit docs/health.md
+  issues: write # open or comment on the health issue
+  actions: read # read workflow states and ETL runs
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.ETL_DATABASE_URL }} # read-only queries
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The repo and its logs are public: mask the parts of the connection string GitHub
+      # does not mask on its own (decision 0019).
+      - name: Mask database connection details
+        run: |
+          set -euo pipefail
+          rest="${DATABASE_URL#*://}"
+          creds="${rest%%@*}"
+          hostport="${rest#*@}"; hostport="${hostport%%/*}"
+          user="${creds%%:*}"
+          host="${hostport%%:*}"
+          echo "::add-mask::${user}"
+          echo "::add-mask::${host}"
+          # Project ref alone (the part after "postgres." in the pooler username).
+          if [[ "$user" == *.* ]]; then echo "::add-mask::${user#*.}"; fi
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.11.18"
+      - name: Install
+        run: uv sync --frozen --package tracksync-etl --no-dev
+      - name: Run checks
+        id: checks
+        env:
+          FORCE_FAIL: ${{ inputs.force_fail }}
+        run: |
+          set -uo pipefail
+          args=(--report docs/health.md)
+          if [ "$FORCE_FAIL" = "true" ]; then args+=(--force-fail); fi
+          uv run --frozen --no-dev --package tracksync-etl python -m tracksync_etl.health "${args[@]}"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      # Always commit, failures included: the report shows them, and the commit is the
+      # keep-alive. Pushes made with GITHUB_TOKEN start no other workflows.
+      - name: Commit report
+        if: always() && steps.checks.outputs.code != ''
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/health.md
+          git commit -m "chore(health): check $(date -u +%Y-%m-%d) [skip ci]" || { echo "no change"; exit 0; }
+          git pull --rebase --quiet origin main
+          git push origin HEAD:main
+      - name: Open or update the health issue
+        if: always() && steps.checks.outputs.code != '0' && steps.checks.outputs.code != ''
+        run: |
+          set -euo pipefail
+          gh label create health --color B60205 --description "Monthly health check failures" 2>/dev/null || true
+          open=$(gh issue list --label health --state open --json number -q '.[0].number')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file docs/health.md
+          else
+            gh issue create --label health --title "Health check failed $(date -u +%Y-%m-%d)" --body-file docs/health.md
+          fi
+      - name: Fail the run when a check failed
+        if: always() && steps.checks.outputs.code != '0'
+        env:
+          CODE: ${{ steps.checks.outputs.code }}
+        run: |
+          echo "health check exit code: ${CODE:-missing}"
+          exit 1
