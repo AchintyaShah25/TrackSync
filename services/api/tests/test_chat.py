@@ -307,6 +307,29 @@ async def test_beginner_prompt_explains_terms_inline_without_a_glossary(chat_db)
     assert "No glossary" not in expert
 
 
+async def test_prompt_keeps_numbers_in_text_and_the_word_cap_up_front(chat_db):
+    """The system prompt says charts never replace numbers, forbids derived arithmetic, and
+    leads its shape rule with the level's word cap.
+
+    Why: answers once said only "the chart above shows..." (stats-08), added up points the
+    tools never gave (hist-17), and 7 of 66 ran past a cap that trailed the rule
+    (decision 0059). These lines must not be dropped by a later edit.
+    """
+    llm = FakeLLM(reply("Hi."), reply("Hi."))
+    _, ctx, c = await make_client(chat_db, llm)
+    try:
+        await c.post("/chat", json=ask("hello"))
+        await c.post("/chat", json=ask("hello", level="expert"))
+    finally:
+        await c.aclose()
+        await ctx.__aexit__(None, None, None)
+    beginner, expert = llm.seen[0][0]["content"], llm.seen[1][0]["content"]
+    assert "never replaces it: always state the key numbers in the text" in beginner
+    assert "Do not add, subtract or combine figures" in beginner
+    assert "7. Keep the answer under 160 words. Lead with the direct answer" in beginner
+    assert "7. Keep the answer under 200 words." in expert
+
+
 async def test_guest_limits_per_minute_and_per_day(chat_db):
     """Guests get 429 after the per-minute burst, and after the daily cap with a sign-in hint.
 

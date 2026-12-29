@@ -59,10 +59,23 @@ def source_matches(hit, expect: dict) -> bool:
     return expect["title"].lower() in hit.title.lower()
 
 
+QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u02bc": "'", "\u201c": '"', "\u201d": '"'})
+
+
 def _norm(text_: str) -> str:
-    """Lowercase, NFKC, single spaces: models write non-breaking spaces and hyphens
-    ("Red\u00a0Bull"), which must not count as a wrong answer."""
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text_)).lower()
+    """Lowercase, NFKC, single spaces, straight quotes, and "n't" spelled "not": models
+    write non-breaking spaces, curly apostrophes and contractions ("isn\u2019t available"),
+    which must not count as a wrong answer when the meaning matches (decision 0059)."""
+    t = unicodedata.normalize("NFKC", text_).translate(QUOTES).lower()
+    t = re.sub(r"n't\b", " not", t)
+    return re.sub(r"\s+", " ", t)
+
+
+WORD_CAP = agent.LEVEL["beginner"][1]
+
+
+def words(answer: str) -> int:
+    return len(re.findall(r"\S+", answer))
 
 
 def facts_found(answer: str, facts: list[list[str]]) -> bool:
@@ -384,6 +397,14 @@ def report(golden, retrieval, answers, embedded: int, args, mode: str) -> int:
         "older_seasons": _era_scores(golden, retrieval, answers, "2008-2022"),
         "retrieval_misses": sorted(i for i, ok in retrieval.items() if not ok),
         "wrong_answers": sorted(i for i, a in answers.items() if a.get("correct") is False),
+        # Every question is asked at the default (beginner) level (decision 0059).
+        "word_cap": WORD_CAP,
+        "within_word_cap": rate(
+            [words(a["answer"]) <= WORD_CAP for a in answers.values() if "answer" in a]
+        ),
+        "over_word_cap": sorted(
+            i for i, a in answers.items() if "answer" in a and words(a["answer"]) > WORD_CAP
+        ),
         "answers": answers,
     }
     if not args.dry:
@@ -417,6 +438,10 @@ def write_markdown(r: dict) -> None:
     ]
     for cat, v in r["answer_correctness_by_category"].items():
         lines.append(f"| … {cat} | {pct(v)} | |")
+    if r.get("within_word_cap") is not None:
+        lines.append(
+            f"| Answers within the {r['word_cap']}-word cap | {pct(r['within_word_cap'])} | |"
+        )
     old = r.get("older_seasons") or {}
     if old.get("questions"):
         lines += [
@@ -429,7 +454,8 @@ def write_markdown(r: dict) -> None:
         "",
         f"Retrieval misses: {', '.join(r['retrieval_misses']) or 'none'}.  ",
         f"Wrong answers: {', '.join(r['wrong_answers']) or 'none'}.  ",
-        f"Unanswered (providers busy): {', '.join(r['unanswered']) or 'none'}.",
+        f"Unanswered (providers busy): {', '.join(r['unanswered']) or 'none'}.  ",
+        f"Over the word cap: {', '.join(r.get('over_word_cap') or []) or 'none'}.",
         "",
     ]
     (HERE / "results.md").write_text("\n".join(lines))

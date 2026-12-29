@@ -159,6 +159,31 @@ def _secs(ms: int | None) -> float | None:
 # ---------------------------------------------------------------- queries
 
 
+async def _ending(ctx: StatsContext, event_id: int) -> str | None:
+    """How the race finished, when a safety car or VSC covered the last lap (decision 0059).
+
+    None when the race ended green, and when track status isn't recorded (before
+    DETAILED_FIRST_SEASON), so the model never reads "no safety car" into missing data.
+    """
+    laps = (
+        await ctx.conn.execute(
+            text("select lap, track_status from laps where event_id = :e and session = 'R'"),
+            {"e": event_id},
+        )
+    ).all()
+    if not any(r.track_status for r in laps):
+        return None
+    seq = race_sequence([(r.lap, r.track_status) for r in laps])
+    for p in periods(seq):
+        if p.start + p.length - 1 >= len(seq):
+            name = "safety car" if p.kind == "SC" else "virtual safety car"
+            return (
+                f"The race finished under the {name} (from lap {p.start} to the end; red "
+                "flags count as safety cars here)."
+            )
+    return None
+
+
 async def race_result(ctx: StatsContext, season: int | None = None, race=None, top: int = 10):
     ev = await _event(ctx, season, race)
     rows = (
@@ -213,6 +238,7 @@ async def race_result(ctx: StatsContext, season: int | None = None, race=None, t
                 "gap": gap,
             }
         )
+    ending = await _ending(ctx, ev.id)
     ref = ctx.register(
         f"race_points:{ev.id}",
         Dataset(
@@ -226,6 +252,7 @@ async def race_result(ctx: StatsContext, season: int | None = None, race=None, t
     return {
         "race": _race_label(ev),
         "date": ev.race_start_utc.date().isoformat() if ev.race_start_utc else None,
+        "ending": ending,
         "classification": out,
         "fastest_lap": {
             "driver": fastest.full_name,
@@ -415,12 +442,15 @@ async def head_to_head(ctx: StatsContext, season: int | None = None, driver_a=No
     quali_ahead = {a.code: 0, b.code: 0}
     points = {a.code: 0.0, b.code: 0.0}
     series = {a.code: [], b.code: []}
+    quali = {a.code: [], b.code: []}
     for (rnd, sess), pair in sorted(by.items()):
         for d in (a, b):
             if sess == "R" and d.id in pair:
                 points[d.code] += pair[d.id].points
                 if pair[d.id].position:
                     series[d.code].append((rnd, float(pair[d.id].position)))
+            if sess == "Q" and d.id in pair and pair[d.id].position:
+                quali[d.code].append((rnd, float(pair[d.id].position)))
         if a.id in pair and b.id in pair:
             won = ahead(pair[a.id].position, pair[b.id].position)
             if won:
@@ -435,10 +465,28 @@ async def head_to_head(ctx: StatsContext, season: int | None = None, driver_a=No
             ),
         )
         for d in (a, b)
+    ] + [
+        ctx.register(
+            f"quali:{s}:{d.code}",
+            Dataset(
+                f"{d.code} qualifying position {s}", "line", "Round", "Position", quali[d.code]
+            ),
+        )
+        for d in (a, b)
+        if quali[d.code]
     ]
+    ac, bc = a.code, b.code
+    # One sentence with every count labelled, so the model quotes the right one: asked
+    # about qualifying, it once answered with the race count (decision 0059).
+    summary = (
+        f"{s}, {a.full_name} vs {b.full_name}: qualifying {ac} {quali_ahead[ac]}-"
+        f"{quali_ahead[bc]} {bc}; races finished ahead {ac} {race_ahead[ac]}-{race_ahead[bc]} "
+        f"{bc}; race points {ac} {points[ac]:g}-{points[bc]:g} {bc}."
+    )
     return {
         "season": s,
         "drivers": [a.full_name, b.full_name],
+        "summary": summary,
         "races_finished_ahead": race_ahead,
         "qualified_ahead": quali_ahead,
         "race_points": points,
@@ -711,7 +759,9 @@ QUERIES: dict[str, tuple[Query, str]] = {
     ),
     "head_to_head": (
         head_to_head,
-        "Two drivers compared over a season. params: season?, driver_a, driver_b",
+        "Two drivers compared over a season: qualified_ahead (qualifying), "
+        "races_finished_ahead (races), race_points, and a summary sentence. "
+        "params: season?, driver_a, driver_b",
     ),
     "race_strategy": (
         race_strategy,

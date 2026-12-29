@@ -63,3 +63,4 @@ write a new record that supersedes the old one.
 | 0056 | Count embedding cut-offs as unfinished (an unembedded Sporting Regulations starved rules retrieval), and search filtered sources exactly | Accepted | 2026-12-28 |
 | 0057 | A monthly health check that commits its report (live checks, issue on failure, keeps schedules alive) | Accepted | 2026-12-28 |
 | 0058 | Racing game handling v2: grip-relative steering, more lock and a friction circle, car-up camera, brake boards and kerbs, a touch drag pad, physics version 2 | Accepted | 2026-12-28 |
+| 0059 | Chat polish: numbers stay in the text, labelled head-to-heads, race endings, a grader that ignores typography, a word-cap metric | Accepted | 2026-12-29 |

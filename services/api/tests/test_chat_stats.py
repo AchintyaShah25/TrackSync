@@ -4,6 +4,7 @@ import pytest
 from app.auth import AuthVerifier
 from app.services.chat.stats import QUERIES, StatsContext, StatsError, run_query
 from fastapi import HTTPException
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 pytestmark = pytest.mark.db
@@ -142,3 +143,39 @@ async def test_auth_verifier_caches_and_maps_statuses():
     with pytest.raises(HTTPException) as err:
         await v.verify("boom")
     assert err.value.status_code == 503
+
+
+async def test_head_to_head_summary_labels_every_count(ctx):
+    """head_to_head carries one sentence naming the qualifying, race and points counts, and a
+    qualifying series to chart.
+
+    Why: asked about qualifying, the model once quoted the race count ("15 races to 8");
+    a labelled summary and a qualifying chart make the right number the obvious one
+    (decision 0059).
+    """
+    r = await run_query(ctx, "head_to_head", {"season": 2024, "driver_a": "LEC", "driver_b": "NOR"})
+    s = r["summary"]
+    assert s.startswith("2024, Charles Leclerc vs Lando Norris: qualifying LEC ")
+    assert "races finished ahead LEC 1-0 NOR" in s and "race points LEC" in s
+    assert any(c.startswith("quali:2024:") for c in r["chartable"])
+
+
+async def test_race_result_says_how_the_race_ended(ctx):
+    """A race whose last laps ran under the safety car says so; a green finish, and a race
+    without recorded track status, carry no ending.
+
+    Why: "How did the 2025 Canadian GP end?" was answered without the safety-car finish;
+    and an old race must never read as "no safety car" when the data simply isn't there.
+    """
+    green = await run_query(ctx, "race_result", {"season": 2024, "race": "monza"})
+    assert green["ending"] is None
+    old = await run_query(ctx, "race_result", {"season": 2012, "race": "brazil"})
+    assert old["ending"] is None
+    try:
+        await ctx.conn.execute(
+            text("update laps set track_status = '4' where event_id = 202416 and lap >= 4")
+        )
+        sc = await run_query(ctx, "race_result", {"season": 2024, "race": "monza"})
+        assert sc["ending"].startswith("The race finished under the safety car (from lap 4")
+    finally:
+        await ctx.conn.rollback()

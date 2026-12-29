@@ -61,7 +61,7 @@ flowchart LR
 
 ### Key design decisions
 
-There are 58 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
+There are 59 decision records in [docs/decisions/](docs/decisions/README.md). Four shaped
 the project most:
 
 - **Session data from OpenF1, not paid live timing** ([0004](docs/decisions/0004-session-data-from-openf1.md)).
@@ -97,7 +97,7 @@ the project most:
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
 | Database size | 203 MB of the 500 MB free tier (2008-2026, knowledge base embedded) | 2026-12-28 |
-| Automated tests | 274 Python, 86 unit, 166 browser (axe checks included) | 2026-12-28 |
+| Automated tests | 279 Python, 86 unit, 166 browser (axe checks included) | 2026-12-29 |
 | Production health | checked monthly: API, web, chat, database, embeddings, results, workflows | [docs/health.md](docs/health.md) |
 
 **Strategy forecaster.** A leave-one-race-out backtest (full results in
