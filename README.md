@@ -91,9 +91,10 @@ the project most:
 | Metric | Result | Measured |
 | --- | --- | --- |
 | Forecaster lap-time error (16 held-out dry races) | **0.82 s** vs 1.22 s for constant pace | `make eval` |
-| Chat: right source in the top 5 (rules, history) | **97%** (target 70%) | 2026-12-28, production |
-| Chat: stats answers that used the stats tool | **100%** (target 95%) | 2026-12-28, production |
-| Chat: answers with the expected facts | **92%** of 66 answered | 2026-12-28, production |
+| Chat: right source in the top 5 (rules, history) | **97%** (target 70%) | 2026-12-29, production |
+| Chat: stats answers that used the stats tool | **100%** (target 95%) | 2026-12-29, production |
+| Chat: answers with the expected facts | **98%** of 66 answered | 2026-12-29, production |
+| Chat: answers within the 160-word cap | **97%** | 2026-12-29, production |
 | API p95, warm, median endpoint (network included) | **192 ms**; simulate 346 ms | 2026-12-18, `make perf` |
 | Lighthouse (production) | performance 98–100, accessibility 100, best practices 100, SEO 100 | 2026-12-18 |
 | Database size | 203 MB of the 500 MB free tier (2008-2026, knowledge base embedded) | 2026-12-28 |
@@ -121,7 +122,10 @@ stats tool, and answer correctness by key facts (run against production with Gro
 because the quota ran out partway through the Sporting Regulations, which then sat
 unembedded while the ETL reported nothing pending. With it embedded and the ETL now
 counting such cut-offs ([decision 0056](docs/decisions/0056-embedding-cutoffs-and-filtered-search.md)),
-rules retrieval is 94%. Gemini's free tier embeds 1,000 texts a day, so the knowledge
+rules retrieval is 94%. A polish pass ([decision 0059](docs/decisions/0059-chat-polish.md))
+kept numbers in the text when a chart is drawn, labelled head-to-head counts, added how a
+race ended, and fixed a grader that marked "isn't available" wrong: correctness rose from
+92% to 98%, and 97% of answers stay within the word cap. Gemini's free tier embeds 1,000 texts a day, so the knowledge
 base (8,869 chunks) backfills over several days
 ([decision 0034](docs/decisions/0034-gemini-daily-embedding-quota.md)): production through
 a daily GitHub Actions run, locally with `make rag-backfill`

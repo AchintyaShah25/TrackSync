@@ -34,7 +34,7 @@ const FEATURES = [
     title: "Chat assistant",
     body: [
       "Answers come from four read-only tools: an allow-listed stats query layer (the only source of numbers), hybrid search over FIA regulations, Wikipedia and race summaries, the simulator, and charts that may only plot data those tools returned.",
-      `On a ${METRICS.chat.questions}-question test set, retrieval finds the right source in the top 5 for ${METRICS.chat.retrievalHitAt5}% of rules and history questions, ${METRICS.chat.statsToolCompliance}% of stats answers use the stats tool, and ${METRICS.chat.correctness}% of answers contain the expected facts.`,
+      `On a ${METRICS.chat.questions}-question test set, retrieval finds the right source in the top 5 for ${METRICS.chat.retrievalHitAt5}% of rules and history questions, ${METRICS.chat.statsToolCompliance}% of stats answers use the stats tool, ${METRICS.chat.correctness}% of answers contain the expected facts, and ${METRICS.chat.withinWordCap}% stay within the word limit.`,
     ],
     link: { href: "/chat", label: "Ask the assistant" },
   },
